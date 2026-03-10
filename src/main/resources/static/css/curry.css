@@ -26,6 +26,13 @@ span#total-price {
 .item-list-table {
   table-layout: fixed;
 }
+.item-list-table tbody.table {
+  display: flex;
+  flex-wrap: wrap;
+}
+.item-list-table tbody.table tr {
+  flex: 0 0 20%;
+}
 
 th {
   text-align: center;
