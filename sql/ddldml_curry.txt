@@ -32,7 +32,7 @@ insert into items (name, description, price_m, price_l, image_path) values('カ�
 insert into items (name, description, price_m, price_l, image_path) values('ポークポークカレー・ミート', 'グリーンアスパラと相性の良いベーコンにいろどりのフレッシュトマトをトッピングし特製マヨソースでまとめた商品です', 1490, 2570, '2.jpg');
 insert into items (name, description, price_m, price_l, image_path) values('牛すじカレー', 'トロトロの牛すじとネギの風味が格別な味わいシンプルなカレーです！', 1490, 2570, '3.jpg');
 insert into items (name, description, price_m, price_l, image_path) values('味噌カツカレー', 'マイルドな味付けのカレーに大きくカットした味噌カツをのせた、バターとチーズの風味が食欲をそそるお子様でも楽しめる商品です', 1900, 2980, '4.jpg');
-insert into items (name, description, price_m, price_l, image_path) values('とんかつカレーラーメン', 'カレーはライスだけではありません。ラクラクピザが開発したカレーラーメンは絶品の美味しさ！', 1900, 2980, '5.jpg');
+insert into items (name, description, price_m, price_l, image_path) values('とんかつカレーラーメン', 'カレーはライスだけではありません。ラクラクカレーが開発したカレーラーメンは絶品の美味しさ！', 1900, 2980, '5.jpg');
 insert into items (name, description, price_m, price_l, image_path) values('ヒレカツカレー', 'やわらかくあっさりとしたヒレ肉を上質な衣で包み込みました。4種類の濃厚な味わいが一つで楽しめるカレーです', 2700, 4050, '6.jpg');
 insert into items (name, description, price_m, price_l, image_path) values('濃厚Gorgeous4', 'こだわりのソースで、旨みとコクを堪能！濃厚Gorgeous4とは、動物由来の原材料を使用していないカレーです。ベジタリアンの方にオススメです', 2570, 3780, '7.jpg');
 insert into items (name, description, price_m, price_l, image_path) values('カレーうどん', 'ラクラクカレー自慢のカレーに魚介のダシ、ローストオニオンのコクが加わった絶妙なスープをお楽しみください', 2160, 3380, '8.jpg');
@@ -126,5 +126,3 @@ create table order_toppings (
   , order_item_id integer not null
   , FOREIGN KEY (order_item_id) REFERENCES order_items (id) on delete cascade
 ) ;
-
-
