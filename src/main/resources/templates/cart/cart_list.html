@@ -37,7 +37,11 @@
                   <div class="text-center">商品名</div>
                 </th>
                 <th>
-                  <div class="text-center">サイズ、価格(税抜)、数量</div>
+                  <div class="text-center-clean">
+                  <div class="text-center">サイズ</div>
+                  <div class="text-center">価格(税抜)</div>
+                  <div class="text-center">数量</div>
+                  </div>
                 </th>
                 <th>
                   <div class="text-center">トッピング、価格(税込み)</div>
@@ -68,10 +72,17 @@
                   </div>
                 </td>
                 <td>
+                  <div class="text-center-clean">
+                  <div>
                   <span th:text="${cart.size}" class="price">&nbsp;Ｌ</span>
-                  
+                  </div>
+                  <div>
                   &nbsp;&nbsp;<span th:text="${#numbers.formatInteger(cart.itemPrice,1,'COMMA')}+'円'"></span>
+                  </div>
+                  <div>
                   &nbsp;&nbsp;<span th:text="${cart.quantity}+'個'"></span>
+                  </div>
+                  </div>
                 </td>
                 <td>
                   <ul th:if="${toppingList==null}" th:each="topping:${cart.toppingList}">
@@ -106,7 +117,7 @@
 	            <span th:text="${#numbers.formatInteger(session.totalPrice,1,'COMMA')}"></span>円 (税込み)</span>
 	          </div>
 	        </div>
-       </div>
+        </div>
       </div>
 
       <div class="row">
