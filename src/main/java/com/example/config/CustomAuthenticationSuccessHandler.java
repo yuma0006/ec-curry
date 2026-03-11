@@ -14,7 +14,11 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
+/**
+ * 認証成功後の処理をカスタマイズするクラス
+ * 認証成功後にユーザー情報をセッションに保存するなどの処理を行う
+ * 
+ */
 @Component
 public class CustomAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
 	@Autowired

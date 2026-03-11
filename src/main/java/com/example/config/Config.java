@@ -14,13 +14,17 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
+/**
+ * セキュリティに関する設定を行うクラス
+ * 
+ */
 public class Config {
   @Autowired
     private AuthenticationSuccessHandler customAuthenticationSuccessHandler;
     @Bean
     protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
         http.authorizeHttpRequests(authz -> authz
-                .requestMatchers("/css/**", "/js/**", "/img/**").permitAll()
+                .requestMatchers("/css/**", "/js/**", "/img_curry/**").permitAll()
                 .requestMatchers("/toLogin").permitAll()
                 .requestMatchers("/showList").permitAll()
                 .anyRequest().authenticated()

@@ -36,9 +36,8 @@ public class ItemController {
 	 * @return
 	 */
 	@RequestMapping("/showList")
-	public String showItem(Model model, Integer page, String searchName, @AuthenticationPrincipal UserDetailData userDetailData) {
+	public String showItem(Model model, Integer page, String searchName) {
 		List<Item> itemList = null;
-		System.out.println("ログイン確認"+userDetailData.getUsername());
     	
     	
     	// ページング機能追加
