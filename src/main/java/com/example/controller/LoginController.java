@@ -41,27 +41,27 @@ public class LoginController {
 		return "login/login";
 	}
 	
-	@RequestMapping("/login")
-	public String  login(LoginForm form,Model model) {
-		System.out.println(form);
-		User user =service.login(form.getPassword(), form.getEmail());
-		System.out.println(user+"です");
-		if(user == null) {
-			model.addAttribute("loginError", "メールアドレス、またはパスワードが間違っています");
-			return toLogin();//RequestMappingのアドレスを指定
-		}
+	// @RequestMapping("/login")
+	// public String  login(LoginForm form,Model model) {
+	// 	System.out.println(form);
+	// 	User user =service.login(form.getPassword(), form.getEmail());
+	// 	System.out.println(user+"です");
+	// 	if(user == null) {
+	// 		model.addAttribute("loginError", "メールアドレス、またはパスワードが間違っています");
+	// 		return toLogin();//RequestMappingのアドレスを指定
+	// 	}
 		
-		session.setAttribute("user",user);
+	// 	session.setAttribute("user",user);
 		
-		@SuppressWarnings("unchecked")
-		List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
+	// 	@SuppressWarnings("unchecked")
+	// 	List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
 		
-		if(cartItemList == null || cartItemList.size() == 0) {
-			return "forward:/showList";
-		} else {
-			return "redirect:/orderCo";
-		}
-	}
+	// 	if(cartItemList == null || cartItemList.size() == 0) {
+	// 		return "forward:/showList";
+	// 	} else {
+	// 		return "redirect:/orderCo";
+	// 	}
+	// }
 	
 	@RequestMapping("/logout")
 	public String logout() {

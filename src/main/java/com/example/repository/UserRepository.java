@@ -30,6 +30,7 @@ public class UserRepository {
 	
 	public User  findByMailAddress(String email) {
 		String sql ="SELECT * FROM users WHERE email=:email";
+	
 		
 		SqlParameterSource param = new MapSqlParameterSource().addValue("email",email);
 		
