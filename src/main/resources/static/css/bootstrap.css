@@ -4389,7 +4389,6 @@ fieldset[disabled] .navbar-inverse .btn-link:focus {
   color: #337ab7;
   text-decoration: none;
   background-color: #fff;
-  /* border: 1px solid #ddd; */
   border-radius: 4px;
 }
 .pagination > li:first-child > a,
