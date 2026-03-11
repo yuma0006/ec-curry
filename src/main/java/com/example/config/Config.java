@@ -21,6 +21,12 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 public class Config {
   @Autowired
     private AuthenticationSuccessHandler customAuthenticationSuccessHandler;
+    /**
+     * セキュリティフィルターチェーンを定義するメソッド
+     * @param http
+     * @return SecurityFilterChain
+     * @throws Exception
+     */
     @Bean
     protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
         http.authorizeHttpRequests(authz -> authz

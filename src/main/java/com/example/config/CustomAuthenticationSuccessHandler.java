@@ -23,11 +23,17 @@ import jakarta.servlet.http.HttpSession;
 public class CustomAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
 	@Autowired
 	private HttpSession session;
+    /**
+     * 認証成功後の処理を実装するメソッド
+     * @param request HTTPリクエスト
+     * @param response HTTPレスポンス
+     * @param authentication 認証情報
+     * @throws IOException 入出力例外
+     * @throws ServletException サーブレット例外
+     */
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException, ServletException {
-        // 認証成功後の処理をここに記述
-        // 例: ログインユーザーの情報を取得してセッションに保存するなど
         UserDetailData userDetailData = (UserDetailData) authentication.getPrincipal();
         User user = new User();
         user.setPassword(userDetailData.getPassword());
@@ -36,7 +42,6 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
       
         session.setAttribute("user", user);
 
-        // デフォルトのリダイレクト先にリダイレクト
         response.sendRedirect("/showList");
     }
 }
