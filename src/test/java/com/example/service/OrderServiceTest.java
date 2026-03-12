@@ -35,17 +35,21 @@ import jakarta.servlet.http.HttpSession;
 /**
  * {@link OrderService} の単体テストクラス。
  *
- * <p>Mockito を使用して依存するリポジトリ・セッション・メール送信機能をモック化し、
- * {@code OrderService} のビジネスロジックを単体で検証する。</p>
+ * <p>
+ * Mockito を使用して依存するリポジトリ・セッション・メール送信機能をモック化し、
+ * {@code OrderService} のビジネスロジックを単体で検証する。
+ * </p>
  *
- * <p>テスト対象メソッド一覧:</p>
+ * <p>
+ * テスト対象メソッド一覧:
+ * </p>
  * <ul>
- *   <li>{@link OrderService#orderLoad(int)}</li>
- *   <li>{@link OrderService#findByOrder(int)}</li>
- *   <li>{@link OrderService#paymentMethodJudge(Order)}</li>
- *   <li>{@link OrderService#getUserId()}</li>
- *   <li>{@link OrderService#order(Order)}</li>
- *   <li>{@link OrderService#sendMail(String)}</li>
+ * <li>{@link OrderService#orderLoad(int)}</li>
+ * <li>{@link OrderService#findByOrder(int)}</li>
+ * <li>{@link OrderService#paymentMethodJudge(Order)}</li>
+ * <li>{@link OrderService#getUserId()}</li>
+ * <li>{@link OrderService#order(Order)}</li>
+ * <li>{@link OrderService#sendMail(String)}</li>
  * </ul>
  *
  * @author toyodadaiki
@@ -85,7 +89,9 @@ class OrderServiceTest {
   /**
    * {@link OrderService#orderLoad(int)} のテストグループ。
    *
-   * <p>指定されたユーザーIDに紐づく注文一覧を取得する処理を検証する。</p>
+   * <p>
+   * 指定されたユーザーIDに紐づく注文一覧を取得する処理を検証する。
+   * </p>
    */
   @Nested
   @DisplayName("orderLoad() のテスト")
@@ -124,7 +130,9 @@ class OrderServiceTest {
   /**
    * {@link OrderService#findByOrder(int)} のテストグループ。
    *
-   * <p>テーブルIDに紐づく注文一覧を取得する処理を検証する。</p>
+   * <p>
+   * テーブルIDに紐づく注文一覧を取得する処理を検証する。
+   * </p>
    */
   @Nested
   @DisplayName("findByOrder() のテスト")
@@ -149,20 +157,23 @@ class OrderServiceTest {
      * リポジトリが {@code null} を返した場合、{@code null} がそのまま返されることを確認する。
      */
     @Test
-    @DisplayName("正常系: nullが返る場合もそのまま返す")
-    void returnNull_whenRepositoryReturnsNull() {
-      when(orderRepository.findByOrdertable(999)).thenReturn(null);
+    @DisplayName("正常系: 空リストが返る場合もそのまま返す")
+    void returnEmptyList_whenRepositoryReturnsEmpty() {
+      when(orderRepository.findByOrdertable(999)).thenReturn(List.of());
 
       List<Order> result = orderService.findByOrder(999);
 
-      assertNull(result);
+      assertNotNull(result);
+      assertTrue(result.isEmpty());
     }
   }
 
   /**
    * {@link OrderService#paymentMethodJudge(Order)} のテストグループ。
    *
-   * <p>支払い方法に応じたステータス値を返す処理を検証する。</p>
+   * <p>
+   * 支払い方法に応じたステータス値を返す処理を検証する。
+   * </p>
    */
   @Nested
   @DisplayName("paymentMethodJudge() のテスト")
@@ -214,7 +225,9 @@ class OrderServiceTest {
   /**
    * {@link OrderService#getUserId()} のテストグループ。
    *
-   * <p>セッションに格納されたユーザー情報からIDを取得する処理を検証する。</p>
+   * <p>
+   * セッションに格納されたユーザー情報からIDを取得する処理を検証する。
+   * </p>
    */
   @Nested
   @DisplayName("getUserId() のテスト")
@@ -254,7 +267,9 @@ class OrderServiceTest {
   /**
    * {@link OrderService#order(Order)} のテストグループ。
    *
-   * <p>注文確定処理全体（ステータス設定・注文登録・明細登録・トッピング登録）を検証する。</p>
+   * <p>
+   * 注文確定処理全体（ステータス設定・注文登録・明細登録・トッピング登録）を検証する。
+   * </p>
    */
   @Nested
   @DisplayName("order() のテスト")
@@ -315,7 +330,8 @@ class OrderServiceTest {
 
     /**
      * トッピングありの {@link CartItem} が存在する場合、
-     * トッピングの件数分だけ {@link OrderToppingRepository#insert(OrderTopping)} が呼び出されることを確認する。
+     * トッピングの件数分だけ {@link OrderToppingRepository#insert(OrderTopping)}
+     * が呼び出されることを確認する。
      */
     @Test
     @DisplayName("正常系: トッピングありのCartItemでorderToppingRepositoryが呼ばれる")
@@ -374,7 +390,9 @@ class OrderServiceTest {
   /**
    * {@link OrderService#sendMail(String)} のテストグループ。
    *
-   * <p>注文完了メールの送信処理（宛先・送信元・件名・本文）を検証する。</p>
+   * <p>
+   * 注文完了メールの送信処理（宛先・送信元・件名・本文）を検証する。
+   * </p>
    */
   @Nested
   @DisplayName("sendMail() のテスト")
@@ -456,8 +474,10 @@ class OrderServiceTest {
   /**
    * テスト用のサンプル {@link Order} オブジェクトを生成するヘルパーメソッド。
    *
-   * <p>各テストで共通して使用するダミーデータを持つ {@link Order} を返す。
-   * {@code id} が {@code null} の場合はIDをセットしない（INSERT前の状態を想定）。</p>
+   * <p>
+   * 各テストで共通して使用するダミーデータを持つ {@link Order} を返す。
+   * {@code id} が {@code null} の場合はIDをセットしない（INSERT前の状態を想定）。
+   * </p>
    *
    * @param id 注文ID。{@code null} の場合はIDをセットしない
    * @return ダミーデータが設定された {@link Order} オブジェクト
