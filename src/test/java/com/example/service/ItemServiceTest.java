@@ -21,22 +21,46 @@ import com.example.domain.Topping;
 import com.example.repository.ItemRepository;
 import com.example.repository.ToppingRepository;
 
+/**
+ * ItemServiceの単体テストクラス。
+ * {@link ItemService} の各メソッドについて、モックオブジェクトを使用してサービスロジックの動作確認を行う。
+ * {@link MockitoExtension} を利用してRepositoryをモック化し、データベースにアクセスせずにService層の振る舞いを検証する。
+ */
 @ExtendWith(MockitoExtension.class)
 public class ItemServiceTest {
 
+    /**
+     * ItemRepositoryのモックオブジェクト。
+     * Serviceから呼び出されるRepository処理をモック化する。
+     */
     @Mock
     private ItemRepository itemRepository;
 
+    /**
+     * ToppingRepositoryのモックオブジェクト。
+     */
     @Mock
     private ToppingRepository toppingRepository;
 
+    /**
+     * テスト対象のServiceクラス。
+     * モックRepositoryが自動的に注入される。
+     */
     @InjectMocks
     private ItemService itemService;
 
+    /** テスト用商品データ1 */
     private Item item1;
+
+    /** テスト用商品データ2 */
     private Item item2;
+
+    /** テスト用トッピングデータ */
     private Topping topping1;
 
+    /**
+     * 各テスト実行前にテスト用データを初期化する。
+     */
     @BeforeEach
     void setUp() {
         item1 = new Item();
@@ -52,6 +76,10 @@ public class ItemServiceTest {
         topping1.setName("チーズ");
     }
 
+    /**
+     * findAllメソッドのテスト。
+     * 全商品を取得する処理が正しく動作するか確認する。
+     */
     @Test
     @DisplayName("全商品検索のテスト")
     void testFindAll() {
@@ -65,6 +93,10 @@ public class ItemServiceTest {
         verify(itemRepository, times(1)).findAll();
     }
 
+    /**
+     * 商品名検索（名前指定あり）のテスト。
+     * 指定した文字列を含む商品が取得できるか確認する。
+     */
     @Test
     @DisplayName("商品名検索のテスト（名前指定あり）")
     void testFindByNameWithName() {
@@ -78,6 +110,10 @@ public class ItemServiceTest {
         verify(itemRepository, times(1)).findByName("カツ");
     }
 
+    /**
+     * 商品名検索（空文字）のテスト。
+     * 検索文字列が空の場合、全商品検索が実行されることを確認する。
+     */
     @Test
     @DisplayName("商品名検索のテスト（名前が空文字の場合は全件検索される）")
     void testFindByNameWithEmptyName() {
@@ -91,6 +127,10 @@ public class ItemServiceTest {
         verify(itemRepository, never()).findByName(anyString());
     }
 
+    /**
+     * 商品名検索（null）のテスト。
+     * 検索文字列がnullの場合、全商品検索が実行されることを確認する。
+     */
     @Test
     @DisplayName("商品名検索のテスト（名前がnullの場合は全件検索される）")
     void testFindByNameWithNullName() {
@@ -104,6 +144,10 @@ public class ItemServiceTest {
         verify(itemRepository, never()).findByName(anyString());
     }
 
+    /**
+     * 商品詳細取得のテスト。
+     * 指定したIDの商品詳細が取得できるか確認する。
+     */
     @Test
     @DisplayName("商品詳細取得のテスト")
     void testShowItemDetail() {
@@ -116,6 +160,10 @@ public class ItemServiceTest {
         verify(itemRepository, times(1)).showItemDetail(1);
     }
 
+    /**
+     * 全トッピング取得のテスト。
+     * トッピング一覧が正しく取得できるか確認する。
+     */
     @Test
     @DisplayName("全トッピング検索のテスト")
     void testFindAllTopping() {
@@ -129,6 +177,10 @@ public class ItemServiceTest {
         verify(toppingRepository, times(1)).findAllTopping();
     }
 
+    /**
+     * 全商品名取得のテスト。
+     * 商品名一覧が取得できるか確認する。
+     */
     @Test
     @DisplayName("全商品名取得のテスト")
     void testGetAllNames() {
@@ -142,6 +194,10 @@ public class ItemServiceTest {
         verify(itemRepository, times(1)).getAllNames();
     }
 
+    /**
+     * ページング処理のテスト。
+     * 指定したページ番号と表示件数に応じて正しくデータが分割されるか確認する。
+     */
     @Test
     @DisplayName("ページング処理のテスト")
     void testShowListPaging() {
@@ -152,26 +208,27 @@ public class ItemServiceTest {
             itemList.add(item);
         }
 
-        // 1ページ目、3件ずつ表示
         Page<Item> resultPage = itemService.showListPaging(1, 3, itemList);
 
         assertEquals(3, resultPage.getContent().size());
         assertEquals(10, resultPage.getTotalElements());
-        assertEquals(0, resultPage.getNumber()); //内部で page-- されるため
+        assertEquals(0, resultPage.getNumber());
         assertEquals(1, resultPage.getContent().get(0).getId());
 
-        // 4ページ目（最後の1件が表示されるはず）
         resultPage = itemService.showListPaging(4, 3, itemList);
         assertEquals(1, resultPage.getContent().size());
         assertEquals(10, resultPage.getContent().get(0).getId());
     }
 
+    /**
+     * ページング処理（範囲外ページ）のテスト。
+     * 存在しないページ番号が指定された場合、空の結果が返却されることを確認する。
+     */
     @Test
     @DisplayName("ページング処理のテスト（範囲外のページ指定）")
     void testShowListPagingOutOfRange() {
         List<Item> itemList = Arrays.asList(item1);
-        
-        // 2ページ目（1件しかないのに3件ずつで2ページ目）
+
         Page<Item> resultPage = itemService.showListPaging(2, 3, itemList);
 
         assertTrue(resultPage.getContent().isEmpty());
