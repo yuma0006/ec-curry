@@ -24,24 +24,37 @@ import com.example.repository.UserRepository;
 
 import jakarta.servlet.http.HttpSession;
 
+/**
+ * {@link UserService} クラスの単体テストクラス.
+ * Mockitoを使用してRepositoryや外部サービスをモック化し、ユーザー認証・登録・メール送信・認証コード確認などの各メソッドの動作を検証する。
+ */
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
 
+    /** セッション管理用モック */
     @Mock
     private HttpSession session;
 
+    /** ユーザー情報を操作するRepositoryのモック */
     @Mock
     private UserRepository userRepository;
 
+    /** メール送信用クラスのモック */
     @Mock
     private MailSender mailSender;
 
+    /** パスワードハッシュ化用エンコーダのモック */
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    /** テスト対象のサービス */
     @InjectMocks
     private UserService userService;
 
+    /**
+     * ログイン成功テスト.
+     * メールアドレスが存在し、入力パスワードとDBのハッシュ化パスワードが一致する場合にユーザー情報が返されることを確認する。
+     */
     @Test
     @DisplayName("ログイン成功：メールアドレスとパスワードが一致する場合")
     void login_Success() {
@@ -64,6 +77,10 @@ public class UserServiceTest {
         verify(passwordEncoder, times(1)).matches(rawPassword, encodedPassword);
     }
 
+    /**
+     * ログイン失敗テスト（メールアドレス未登録）.
+     * 指定されたメールアドレスのユーザーが存在しない場合、null が返されることを確認する。
+     */
     @Test
     @DisplayName("ログイン失敗：メールアドレスが存在しない場合")
     void login_Fail_EmailNotFound() {
@@ -79,6 +96,10 @@ public class UserServiceTest {
         verify(passwordEncoder, times(0)).matches(any(), any());
     }
 
+    /**
+     * ログイン失敗テスト（パスワード不一致）.
+     * メールアドレスは存在するが、パスワードが一致しない場合にnull が返されることを確認する。
+     */
     @Test
     @DisplayName("ログイン失敗：パスワードが一致しない場合")
     void login_Fail_PasswordMismatch() {
@@ -100,6 +121,10 @@ public class UserServiceTest {
         verify(passwordEncoder, times(1)).matches(rawPassword, encodedPassword);
     }
 
+    /**
+     * ユーザー登録処理テスト.
+     * 登録時にパスワードがハッシュ化され、Repositoryのinsertメソッドが呼び出されることを確認する。
+     */
     @Test
     @DisplayName("ユーザー登録：パスワードがハッシュ化されて保存されること")
     void insert_Success() {
@@ -115,6 +140,10 @@ public class UserServiceTest {
         verify(userRepository, times(1)).insert(user);
     }
 
+    /**
+     * メール送信処理テスト.
+     * 認証コードとメールアドレスがセッションに保存され、MailSenderによってメール送信処理が呼び出されることを確認する。
+     */
     @Test
     @DisplayName("メール送信：セッションへの保存とメール送信が行われること")
     void sendMail_Success() {
@@ -128,6 +157,10 @@ public class UserServiceTest {
         verify(mailSender, times(1)).send(any(SimpleMailMessage.class));
     }
 
+    /**
+     * ランダムパスワード生成テスト.
+     * 4桁の数字のみで構成された認証コードが生成されることを確認する。
+     */
     @Test
     @DisplayName("ランダムパスワード生成：4桁の数字が生成されること")
     void randomPass_Success() {
@@ -138,6 +171,10 @@ public class UserServiceTest {
         assertTrue(result.matches("\\d{4}"));
     }
 
+    /**
+     * 認証コードチェック成功テスト.
+     * 入力された認証コードがセッションに保存された値と一致する場合、"OK" が返されセッションの認証コードが削除されることを確認する。
+     */
     @Test
     @DisplayName("パスワードチェック：入力値がセッションの値と一致する場合 OK を返すこと")
     void checkpass_Success() {
@@ -150,6 +187,10 @@ public class UserServiceTest {
         verify(session, times(1)).removeAttribute("checkPass");
     }
 
+    /**
+     * 認証コードチェック失敗テスト.
+     * 入力された認証コードがセッションの値と一致しない場合、"NO" が返されセッションの値は削除されないことを確認する。
+     */
     @Test
     @DisplayName("パスワードチェック：入力値がセッションの値と不一致の場合 NO を返すこと")
     void checkpass_Fail() {
