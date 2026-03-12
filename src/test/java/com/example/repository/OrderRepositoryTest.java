@@ -60,8 +60,7 @@ class OrderRepositoryTest {
     template.update(
         "INSERT INTO users (name, password, email, zipcode, address, telephone) "
             + "VALUES (:name, :password, :email, :zipcode, :address, :telephone)",
-        userParam, userKeyHolder, new String[]{"id"}
-    );
+        userParam, userKeyHolder, new String[] { "id" });
     int userId = userKeyHolder.getKey().intValue();
 
     SqlParameterSource itemParam = new MapSqlParameterSource()
@@ -76,8 +75,7 @@ class OrderRepositoryTest {
     template.update(
         "INSERT INTO items (name, description, price_m, price_l, image_path, deleted) "
             + "VALUES (:name, :description, :priceM, :priceL, :imagePath, :deleted)",
-        itemParam, itemKeyHolder, new String[]{"id"}
-    );
+        itemParam, itemKeyHolder, new String[] { "id" });
     int itemId = itemKeyHolder.getKey().intValue();
 
     sampleOrder = new Order();
@@ -101,8 +99,7 @@ class OrderRepositoryTest {
     template.update(
         "INSERT INTO order_items (item_id, order_id, quantity, size) "
             + "VALUES (:itemId, :orderId, :quantity, :size)",
-        orderItemParam
-    );
+        orderItemParam);
   }
 
   /**
@@ -166,14 +163,15 @@ class OrderRepositoryTest {
 
   /**
    * findByOrdertable異常系
-   * 存在しないuserIdを指定した場合、nullが返されることを確認する
+   * 存在しないuserIdを指定した場合、空リストが返されることを確認する
    */
   @Test
-  @DisplayName("findByOrdertable: 該当するOrderが0件の場合、nullが返される")
+  @DisplayName("findByOrdertable: 該当するOrderが0件の場合、空リストが返される")
   void findByOrdertable_0件_nullが返される() {
     List<Order> result = orderRepository.findByOrdertable(999999);
 
-    assertNull(result, "Orderが0件のときはnullが返されるべき");
+    assertNotNull(result);
+    assertTrue(result.isEmpty());
   }
 
   /**
