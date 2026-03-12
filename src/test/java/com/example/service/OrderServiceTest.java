@@ -53,7 +53,7 @@ import jakarta.servlet.http.HttpSession;
  * </ul>
  *
  * @author toyodadaiki
- * 
+ *
  * @see OrderService
  */
 @ExtendWith(MockitoExtension.class)
@@ -154,7 +154,7 @@ class OrderServiceTest {
     }
 
     /**
-     * リポジトリが {@code null} を返した場合、{@code null} がそのまま返されることを確認する。
+     * リポジトリが空リストを返した場合、空リストがそのまま返されることを確認する。
      */
     @Test
     @DisplayName("正常系: 空リストが返る場合もそのまま返す")
