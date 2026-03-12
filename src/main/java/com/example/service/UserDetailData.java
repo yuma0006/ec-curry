@@ -12,6 +12,8 @@ import com.example.domain.User;
 /**
  * userデータの保持→SpringSecurityにユーザー情報を提供する
  *
+ * 
+ * @author honda
  */
 
 

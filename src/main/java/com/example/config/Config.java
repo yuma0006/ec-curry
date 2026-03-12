@@ -1,6 +1,5 @@
 package com.example.config;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,45 +18,50 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
  * 
  */
 public class Config {
-  @Autowired
+    @Autowired
     private AuthenticationSuccessHandler customAuthenticationSuccessHandler;
+
     /**
      * セキュリティフィルターチェーンを定義するメソッド
+     * 
      * @param http
      * @return SecurityFilterChain
      * @throws Exception
+     * @author honda
      */
     @Bean
-    protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
+    protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authz -> authz
                 .requestMatchers("/css/**", "/js/**", "/img_curry/**").permitAll()
                 .requestMatchers("/toLogin").permitAll()
                 .requestMatchers("/showList").permitAll()
-                .anyRequest().authenticated()
-        ).formLogin(login -> login
-                .loginPage("/toLogin")
-                .loginProcessingUrl("/login")
-                .failureUrl("/toLogin")
-                .defaultSuccessUrl("/showList", true)
-                .usernameParameter("email")
-                .passwordParameter("password")
-                .successHandler(customAuthenticationSuccessHandler)
-        ).logout(logout -> logout
-                .logoutRequestMatcher(new AntPathRequestMatcher("/logout**"))
-                .logoutSuccessUrl("/")
-                .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
-        );
+                .requestMatchers("/insert/**").permitAll()
+                .requestMatchers("/mailInsert").permitAll()
+                .requestMatchers("/mailsend").permitAll()
+                .requestMatchers("/passCheck").permitAll()
+                .requestMatchers("/check").permitAll() 
+                           
+                .anyRequest().authenticated()).formLogin(login -> login
+                        .loginPage("/toLogin")
+                        .loginProcessingUrl("/login")
+                        .failureUrl("/toLogin")
+                        .defaultSuccessUrl("/showList", true)
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .successHandler(customAuthenticationSuccessHandler))
+                .logout(logout -> logout
+                        .logoutRequestMatcher(new AntPathRequestMatcher("/logout**"))
+                        .logoutSuccessUrl("/")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID"));
 
         return http.build();
     }
-        @Bean
+
+    @Bean
     PasswordEncoder encoder() {
         return new BCryptPasswordEncoder();
 
-
     }
-
-
 
 }
