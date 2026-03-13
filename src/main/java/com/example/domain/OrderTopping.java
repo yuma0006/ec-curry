@@ -15,8 +15,10 @@ public class OrderTopping {
 	private Integer orderItemId;
 	//topping情報
 	private Topping topping;
+	//価格
+	private Integer itemPrice;
 	
-	public Integer getId() {
+	Integer getId() {
 		return id;
 	}
 	public void setId(Integer id) {
@@ -45,6 +47,13 @@ public class OrderTopping {
 		return "OrderTopping [id=" + id + ", toppingId=" + toppingId + ", orderItemId=" + orderItemId + ", topping="
 				+ topping + "]";
 	}
+	public Integer getItemPrice() {
+		return itemPrice;
+	}
+	public void setItemPrice(Integer itemPrice) {
+		this.itemPrice = itemPrice;
+	}
+
 	
 	
 }
