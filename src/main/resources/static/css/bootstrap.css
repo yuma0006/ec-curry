@@ -2242,6 +2242,8 @@ table th[class*="col-"] {
 .table-responsive {
   min-height: .01%;
   overflow-x: auto;
+  width: 100%;
+  margin: 0 auto;
 }
 @media screen and (max-width: 767px) {
   .table-responsive {
