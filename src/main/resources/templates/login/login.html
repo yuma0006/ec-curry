@@ -31,7 +31,7 @@
             <form method="post" action="item_list_pizza.html" th:action="@{/login}" th:object="${loginForm}">
               <fieldset>
                 <legend>ログイン</legend>
-                <label th:text="${loginError}" style="color: red" for="inputError"
+                <label th:if="${loginError}" th:text="#{${loginError}}" style="color: red" for="inputError"
                   >メールアドレス、またはパスワードが間違っています</label
                 >
                 <div class="form-group" >
