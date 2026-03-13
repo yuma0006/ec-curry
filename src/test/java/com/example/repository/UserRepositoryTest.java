@@ -12,6 +12,7 @@ import com.example.domain.User;
 
 /**
  * UserRepositoryのDB接続テストクラス.
+ * @author Sho Toda
  */
 @SpringBootTest
 @Transactional
@@ -65,7 +66,7 @@ public class UserRepositoryTest {
 
         User user = new User();
         user.setName("テスト太郎");
-        user.setEmail("insert@example.com");
+        user.setEmail("insert@example1.com");
         user.setPassword("password");
         user.setZipcode("123-4567");
         user.setAddress("東京都");
