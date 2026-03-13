@@ -110,48 +110,58 @@
               <tbody>
                 <tr>
                   <td>
-                    <div class="text-center">お名前</div>
+                    <div class="text-center">
+                      <label for="name" class="normal-label">お名前</label>
+                    </div>
                   </td>
                   <td>
                   	<label th:errors="*{destinationName}" class="control-label" style="color: red" for="destinationName"></label>
-                    <input th:field="*{destinationName}" type="text" name="destinationName" placeholder="山田太郎" style="display: block;"/>
+                    <input th:field="*{destinationName}" type="text" name="destinationName" placeholder="山田太郎" id="name" style="display: block;"/>
                   </td>
                 </tr>
                 <tr>
                   <td>
-                    <div class="text-center">メールアドレス</div>
+                    <div class="text-center">
+                      <label for="email" class="normal-label">メールアドレス</label>
+                    </div>
                   </td>
                   <td>
                   	<label th:errors="*{destinationEmail}" class="control-label" style="color: red" for="destinationEmail"></label>
-                    <input th:field="*{destinationEmail}" type="text" placeholder="xxx@xxx" name="destinationEmail" style="display: block;"/>
+                    <input th:field="*{destinationEmail}" type="text" placeholder="xxx@xxx" name="destinationEmail" id="email" style="display: block;"/>
                   </td>
                 </tr>
                 <tr>
                   <td>
-                    <div class="text-center" >郵便番号</div>
+                    <div class="text-center normal-label" >
+                      <label for="zipCode" class="normal-label">郵便番号</label>
+                    </div>
                   </td>
                   <td>
 					<label th:errors="*{destinationZipcode}" class="control-label" style="color: red" for="zipcode"></label>
-					<input th:field="*{destinationZipcode}" name="destinationZipcode" type="text" size="20" placeholder="279-0031" style="display: block;"/>
+					<input th:field="*{destinationZipcode}" name="destinationZipcode" id="zipCode" type="text" size="20" placeholder="279-0031" style="display: block;"/>
            			<button id="get_address_btn" type="button">住所検索</button>
                   </td>
                 </tr>
                 <tr>
                   <td>
-                    <div class="text-center" >住所</div>
+                    <div class="text-center" >
+                      <label for="address" class="normal-label">住所</label>
+                    </div>
                   </td>
                   <td>
                   	<label th:errors="*{destinationAddress}" class="control-label" style="color: red" for="address"></label>
-                    <input th:field="*{destinationAddress}" name="destinationAddress" type="text" size="50" placeholder="千葉県浦安市舞浜１−１" style="display: block;"/>
+                    <input th:field="*{destinationAddress}" name="destinationAddress" id="address" type="text" size="50" placeholder="千葉県浦安市舞浜１−１" style="display: block;"/>
                   </td>
                 </tr>
                 <tr>
                   <td>
-                    <div class="text-center">電話番号</div>
+                    <div class="text-center">
+                      <label for="phoneNumber" class="normal-label">電話番号</label>
+                    </div>
                   </td>
                   <td>
                   	<label th:errors="*{destinationTel}" class="control-label" style="color: red" for="destinationTel"></label>
-                    <input th:field="*{destinationTel}" type="text" name="destinationTel" placeholder="000-000-0000" style="display: block;"/>
+                    <input th:field="*{destinationTel}" type="text" name="destinationTel" id="phoneNumber" placeholder="000-000-0000" style="display: block;"/>
                   </td>
                 </tr>
                 <tr>
