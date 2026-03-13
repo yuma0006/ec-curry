@@ -1,6 +1,8 @@
 package com.example.repository;
 
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
@@ -8,11 +10,13 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
-
 import com.example.domain.User;
 
 @Repository
 public class UserRepository {
+
+	/** ログ出力用Logger */
+	private static final Logger log = LoggerFactory.getLogger(UserRepository.class);
 	
 	private static final RowMapper<User> USER_ROW_MAPPER =(rs,i)->{
 		User user = new User();
@@ -35,7 +39,8 @@ public class UserRepository {
 		
 		try {
 			User user= template.queryForObject(sql, param, USER_ROW_MAPPER);
-			System.out.println(user);
+			log.debug("User取得成功", user);
+
 			return user;
 		}catch(Exception e) {
 			return null;
@@ -44,7 +49,7 @@ public class UserRepository {
 	}
 	
 	public void insert(User user) {
-		System.out.println(user);
+		log.info("User登録処理開始: {}", user);
 		SqlParameterSource param = new BeanPropertySqlParameterSource(user);
 		String sql = "INSERT INTO users (name, email, password, zipcode, address, telephone) "
 				+ "VALUES (:name, :email, :password, :zipcode, :address, :telephone);";	

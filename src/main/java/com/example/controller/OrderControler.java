@@ -5,6 +5,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -28,6 +30,9 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 @RequestMapping("")
 public class OrderControler {
+
+	/** ログ出力用Logger */
+	private static final Logger log = LoggerFactory.getLogger(OrderControler.class);
 	
 	@ModelAttribute
 	public OrderForm setOrderForm() {
@@ -163,17 +168,17 @@ public class OrderControler {
 		} else {
 			model.addAttribute("orderList", orderList);
 		}
-		System.out.println(orderList);
+		log.debug("注文履歴一覧: {}", orderList);
 	
 		return "order/order_history";
 	}
 	
 	@RequestMapping("orderdetail")
 	public String orderDetail(Integer id, Model model) {
-		System.out.println(id);
+		log.debug("注文詳細取得 id={}", id);
 		List<Order> orderList = service.orderLoad(id);
 		model.addAttribute("orderList",orderList);
-		System.out.println(orderList);
+		log.debug("注文詳細一覧: {}", orderList);
 		return "/order/order_detail";
 	}
 }

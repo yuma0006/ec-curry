@@ -2,6 +2,8 @@ package com.example.controller;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +23,8 @@ import jakarta.servlet.http.HttpSession;
 @RequestMapping("")
 public class LoginController {
 	
+	/** ログ出力用Logger */
+	private static final Logger log = LoggerFactory.getLogger(LoginController.class);
 	
 	@Autowired
 	private UserService service;
@@ -43,9 +47,10 @@ public class LoginController {
 	
 	@RequestMapping("/login")
 	public String  login(LoginForm form,Model model) {
-		System.out.println(form);
+		log.debug("form={}", form);
 		User user =service.login(form.getPassword(), form.getEmail());
-		System.out.println(user+"です");
+		log.debug("user={}です", user);
+		
 		if(user == null) {
 			model.addAttribute("loginError", "メールアドレス、またはパスワードが間違っています");
 			return toLogin();//RequestMappingのアドレスを指定

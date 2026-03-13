@@ -3,6 +3,8 @@ package com.example.controller;
 import java.util.LinkedList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -25,6 +27,9 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 @RequestMapping("")
 public class CartController {
+
+	/** ログ出力用Logger */
+	private static final Logger log = LoggerFactory.getLogger(CartController.class);
 	
 	@Autowired
 	private CartService service;
@@ -97,7 +102,7 @@ public class CartController {
 	
 	@RequestMapping("/delete")
 	public String delete(String index, Model model) {
-		System.out.println(index);
+		log.debug("削除対象index: {}", index);
 		@SuppressWarnings("unchecked")
 		List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
 		cartItemList.remove(Integer.parseInt(index));
