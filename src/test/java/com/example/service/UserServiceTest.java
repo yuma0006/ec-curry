@@ -27,6 +27,7 @@ import jakarta.servlet.http.HttpSession;
 /**
  * {@link UserService} クラスの単体テストクラス.
  * Mockitoを使用してRepositoryや外部サービスをモック化し、ユーザー認証・登録・メール送信・認証コード確認などの各メソッドの動作を検証する。
+ * @author Sho Toda
  */
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
