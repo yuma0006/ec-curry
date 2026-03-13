@@ -35,34 +35,19 @@ public class LoginController {
 		return loginForm;//リクエストパラメーターにloginFormが格納された
 	}
 	
-	
+	/**
+	 * ログイン画面に遷移
+	 * @return ログイン画面
+	 */
 	@RequestMapping("/toLogin")
 	public String toLogin() {
 		return "login/login";
 	}
-	
-	@RequestMapping("/login")
-	public String  login(LoginForm form,Model model) {
-		System.out.println(form);
-		User user =service.login(form.getPassword(), form.getEmail());
-		System.out.println(user+"です");
-		if(user == null) {
-			model.addAttribute("loginError", "メールアドレス、またはパスワードが間違っています");
-			return toLogin();//RequestMappingのアドレスを指定
-		}
-		
-		session.setAttribute("user",user);
-		
-		@SuppressWarnings("unchecked")
-		List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
-		
-		if(cartItemList == null || cartItemList.size() == 0) {
-			return "forward:/showList";
-		} else {
-			return "redirect:/orderCo";
-		}
-	}
-	
+
+	/**
+	 * ログアウト処理
+	 * @return　ログアウト後の画面商品一覧画面
+	 */
 	@RequestMapping("/logout")
 	public String logout() {
 		session.invalidate();
