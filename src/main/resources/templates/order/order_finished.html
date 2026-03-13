@@ -40,22 +40,19 @@
       </div>
 
       <br /><br />
-      <div class="row">
-        <div class="col-xs-offset-5 col-xs-2">
-          <div class="form-group">
-            <form th:action="@{/showList}">
-              <input
-                class="form-control btn btn-warning btn-block"
-                type="submit"
-                value="トップ画面を表示する"
-              />
-            </form>
-          </div>
+        <div class="row text-center">
+          <form th:action="@{/showList}">
+            <input
+              class="btn btn-warning btn-lg"
+              type="submit"
+              value="トップ画面を表示する"
+            />
+          </form>
         </div>
       </div>
-    </div>
+     </div>
     <!-- end container -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
-    <script src="../static/js/bootstrap.min.js"></script>
+    <script src="/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
   </body>
 </html>
