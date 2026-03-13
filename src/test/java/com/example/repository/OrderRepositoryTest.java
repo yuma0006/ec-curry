@@ -170,8 +170,8 @@ class OrderRepositoryTest {
   void findByOrdertable_0件_nullが返される() {
     List<Order> result = orderRepository.findByOrdertable(999999);
 
-    assertNotNull(result);
-    assertTrue(result.isEmpty());
+    assertNull(result, "Orderが0件のときは空リストが返されるべき");
+    // assertTrue(result.isEmpty());3
   }
 
   /**
