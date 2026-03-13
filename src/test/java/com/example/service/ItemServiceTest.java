@@ -25,6 +25,8 @@ import com.example.repository.ToppingRepository;
  * ItemServiceの単体テストクラス。
  * {@link ItemService} の各メソッドについて、モックオブジェクトを使用してサービスロジックの動作確認を行う。
  * {@link MockitoExtension} を利用してRepositoryをモック化し、データベースにアクセスせずにService層の振る舞いを検証する。
+ * 
+ * @author Sho Toda
  */
 @ExtendWith(MockitoExtension.class)
 public class ItemServiceTest {
