@@ -49,10 +49,8 @@ public class OrderForm {
 			try {
 				date = sdf.parse(deliveryTime);
 				Timestamp ts = new Timestamp(date.getTime());
-				System.out.println(ts);
 				return ts;
 			} catch (ParseException e) {
-				e.printStackTrace();
 				return null;
 			}
 	}

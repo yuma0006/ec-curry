@@ -36,7 +36,7 @@ public class ItemService {
 	
 	public List<Item> findByName(String name){
 		if(name == null || "".equals(name)) {
-			log.debug("name is empty. return all items.");
+			log.debug("商品名未入力のため全件取得");
 			return repository.findAll();
 		} else {
 			return repository.findByName(name);
@@ -91,7 +91,8 @@ public class ItemService {
 	 	        list = itemList.subList(startItemCount, toIndex);
 	 	    }
 	    
-		log.debug("itemList = {}", itemList);
+		// 丸ごと出力は情報量が多いため、コメントアウト
+		// log.debug("itemList = {}", itemList);
 	    // 上記で作成した該当ページに表示させる従業員一覧をページングできる形に変換して返す
 	    Page<Item> employeePage
 	      = new PageImpl<Item>(list, PageRequest.of(page, size), itemList.size());

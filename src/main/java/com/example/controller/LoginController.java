@@ -17,61 +17,68 @@ import com.example.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
 
-
-
 @Controller
 @RequestMapping("")
 public class LoginController {
-	
+
 	/** ログ出力用Logger */
 	private static final Logger log = LoggerFactory.getLogger(LoginController.class);
-	
+
 	@Autowired
 	private UserService service;
-	
+
 	@Autowired
 	private HttpSession session;
-	
 
 	@ModelAttribute
 	public LoginForm setUpLoginForm() {
 		LoginForm loginForm = new LoginForm();
-		return loginForm;//リクエストパラメーターにloginFormが格納された
+		return loginForm;// リクエストパラメーターにloginFormが格納された
 	}
-	
-	
+
 	@RequestMapping("/toLogin")
 	public String toLogin() {
 		return "login/login";
 	}
-	
+
 	@RequestMapping("/login")
-	public String  login(LoginForm form,Model model) {
-		log.debug("form={}", form);
-		User user =service.login(form.getPassword(), form.getEmail());
-		log.debug("user={}です", user);
-		
-		if(user == null) {
+	public String login(LoginForm form, Model model) {
+		log.info("ログイン試行: email={}", form.getEmail());
+
+		User user = service.login(form.getPassword(), form.getEmail());
+		// ↓ PWなども出る可能性があるため、まるごと出さない
+		// log.debug("user={}です", user);
+
+		if (user == null) {
+			log.warn("ログイン失敗: email={}", form.getEmail());
 			model.addAttribute("loginError", "メールアドレス、またはパスワードが間違っています");
-			return toLogin();//RequestMappingのアドレスを指定
+			return toLogin();// RequestMappingのアドレスを指定
 		}
-		
-		session.setAttribute("user",user);
-		
+
+		log.info("ログイン成功: userId={}", user.getId());
+		session.setAttribute("user", user);
+
 		@SuppressWarnings("unchecked")
 		List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
-		
-		if(cartItemList == null || cartItemList.size() == 0) {
+
+		if (cartItemList == null || cartItemList.size() == 0) {
+			log.info("ログイン後遷移: 商品一覧へ userId={}", user.getId());
 			return "forward:/showList";
 		} else {
+			log.info("ログイン後遷移: 注文確認へ userId={}, cartSize={}", user.getId(), cartItemList.size());
 			return "redirect:/orderCo";
 		}
 	}
-	
+
 	@RequestMapping("/logout")
 	public String logout() {
+		User user = (User) session.getAttribute("user");
+		if (user != null) {
+			log.info("ログアウト: userId={}", user.getId());
+		} else {
+			log.info("ログアウト: userなし");
+		}
 		session.invalidate();
 		return "forward:/showList";
 	}
-	
 }

@@ -74,6 +74,14 @@ public class CartController {
 			
 		@SuppressWarnings("unchecked")
 		List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
+
+		log.info("カート追加: itemId={}, quantity={}, size={}, toppingCount={}, cartSizeBefore={}",
+			form.getId(), 
+			form.getQuantity(), 
+			form.getSize(),
+			form.getToppingIndex() == null ? 0 : form.getToppingIndex().size(),
+			cartItemList.size());
+
 		cartItemList.add(cartItem);
 		session.setAttribute("cartItemList", cartItemList);
 			
@@ -102,11 +110,19 @@ public class CartController {
 	
 	@RequestMapping("/delete")
 	public String delete(String index, Model model) {
-		log.debug("削除対象index: {}", index);
-		@SuppressWarnings("unchecked")
-		List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
-		cartItemList.remove(Integer.parseInt(index));
-		return showCart(model);
+
+	int deleteIndex = Integer.parseInt(index);
+	log.debug("削除対象index: {}", deleteIndex);
+
+	@SuppressWarnings("unchecked")
+	List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
+
+	CartItem deleteItem = cartItemList.get(deleteIndex);
+	log.info("カート削除: index={}, itemId={}, cartSizeBefore={}",
+			deleteIndex, deleteItem.getItemId(), cartItemList.size());
+
+	cartItemList.remove(deleteIndex);
+	return showCart(model);
 	}
 	
 }

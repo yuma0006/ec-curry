@@ -1,6 +1,5 @@
 package com.example.repository;
 
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +16,8 @@ public class UserRepository {
 
 	/** ログ出力用Logger */
 	private static final Logger log = LoggerFactory.getLogger(UserRepository.class);
-	
-	private static final RowMapper<User> USER_ROW_MAPPER =(rs,i)->{
+
+	private static final RowMapper<User> USER_ROW_MAPPER = (rs, i) -> {
 		User user = new User();
 		user.setId(rs.getInt("id"));
 		user.setName(rs.getString("name"));
@@ -31,29 +30,35 @@ public class UserRepository {
 
 	@Autowired
 	private NamedParameterJdbcTemplate template;
-	
-	public User  findByMailAddress(String email) {
-		String sql ="SELECT * FROM users WHERE email=:email";
-		
-		SqlParameterSource param = new MapSqlParameterSource().addValue("email",email);
-		
+
+	public User findByMailAddress(String email) {
+		String sql = "SELECT * FROM users WHERE email=:email";
+
+		SqlParameterSource param = new MapSqlParameterSource().addValue("email", email);
+
 		try {
-			User user= template.queryForObject(sql, param, USER_ROW_MAPPER);
-			log.debug("User取得成功", user);
+			User user = template.queryForObject(sql, param, USER_ROW_MAPPER);
+			// 見つからなかったときのdebugで十分なため、コメントアウト
+			// log.debug("User取得成功", user);
 
 			return user;
-		}catch(Exception e) {
+
+		} catch (Exception e) {
+			log.debug("ユーザー取得結果なし: email={}", email);
 			return null;
 		}
-		
+
 	}
-	
+
 	public void insert(User user) {
-		log.info("User登録処理開始: {}", user);
+		// user丸ごとだとPWなどが出る可能性あり、そのためコメントアウト
+		// log.info("User登録処理開始: {}", user);
 		SqlParameterSource param = new BeanPropertySqlParameterSource(user);
 		String sql = "INSERT INTO users (name, email, password, zipcode, address, telephone) "
-				+ "VALUES (:name, :email, :password, :zipcode, :address, :telephone);";	
-		template.update(sql, param);		
+				+ "VALUES (:name, :email, :password, :zipcode, :address, :telephone);";
+		template.update(sql, param);
+
+		log.info("ユーザー登録完了: email={}", user.getEmail());
 	}
-	
+
 }
