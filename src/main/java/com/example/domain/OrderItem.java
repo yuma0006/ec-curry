@@ -20,8 +20,7 @@ public class OrderItem {
 	private Item item;
 	//注文したトッピングのList
 	private List<OrderTopping> orderTopping;
-	//価格
-	private Integer itemPrice;
+
 	
 	
 	
@@ -81,12 +80,6 @@ public class OrderItem {
 		} else {
 			return (item.getPriceL()+(this.getOrderTopping().size() * 300)) * this.getQuantity();
 		}		
-	}
-	public Integer getItemPrice() {
-		return itemPrice;
-	}
-	public void setItemPrice(Integer itemPrice) {
-		this.itemPrice = itemPrice;
 	}
 
 }

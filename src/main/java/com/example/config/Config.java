@@ -39,8 +39,10 @@ public class Config {
                 .requestMatchers("/mailInsert").permitAll()
                 .requestMatchers("/mailsend").permitAll()
                 .requestMatchers("/passCheck").permitAll()
-                .requestMatchers("/check").permitAll() 
-                           
+                .requestMatchers("/check").permitAll()
+                .requestMatchers("/showCart").permitAll()
+                .requestMatchers("/detail").permitAll()
+                .requestMatchers("/inCart").permitAll()
                 .anyRequest().authenticated()).formLogin(login -> login
                         .loginPage("/toLogin")
                         .loginProcessingUrl("/login")

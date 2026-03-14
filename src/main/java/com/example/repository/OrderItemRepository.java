@@ -34,8 +34,8 @@ public class OrderItemRepository {
 	public Integer order(OrderItem orderItem) {
 		SqlParameterSource param = new BeanPropertySqlParameterSource(orderItem);
 		
-		String sql = "INSERT INTO order_items(item_id, order_id, quantity, size,item_price) "
-				+ "VALUES(:itemId, :orderId, :quantity, :size,:item_price)";
+		String sql = "INSERT INTO order_items(item_id, order_id, quantity, size) "
+				+ "VALUES(:itemId, :orderId, :quantity, :size)";
 		
 		KeyHolder keyHolder = new GeneratedKeyHolder();
 		String[] keyColumnNames = {"id"};
