@@ -60,6 +60,9 @@ public class TwoStepVerificationController {
 		}
 		//ランダム生成された整数を受けとる
 		String checkPass = userService.randomPass();
+
+		session.setAttribute("checkPass", checkPass);
+		session.setAttribute("emailcheck", form.getMail());
 		//入力されたメールアドレスに送信
 		userService.sendMail(form.getMail(),checkPass);
 		
@@ -85,16 +88,19 @@ public class TwoStepVerificationController {
 	 */
 	@RequestMapping("check")
 	public String check(RandomCheckForm form, Model model) {
-		if(session.getAttribute("emailcheck") == null) {
+		String emailcheck = (String) session.getAttribute("emailcheck");
+		String sessionPass = (String) session.getAttribute("checkPass");
+
+		if(emailcheck == null) {
 			return "redirect:/mailInsert";
 		}
 		
-		String message =  userService.checkpass(form.getPassCheck());
-		
-		String email = (String) session.getAttribute("emailcheck");
+		String message =  userService.checkpass(form.getPassCheck(),sessionPass);
+	
 		
 		if(message.equals("OK")) {
-			session.setAttribute("email", email);
+			session.setAttribute("email", emailcheck);
+			session.removeAttribute("checkPass");
 			return "redirect:/insert";
 		} else {
 			model.addAttribute("error","入力された値が違います");

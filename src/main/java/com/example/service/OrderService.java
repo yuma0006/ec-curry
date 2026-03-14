@@ -14,12 +14,12 @@ import com.example.domain.Order;
 import com.example.domain.OrderItem;
 import com.example.domain.OrderTopping;
 import com.example.domain.Topping;
-import com.example.domain.User;
+
 import com.example.repository.OrderItemRepository;
 import com.example.repository.OrderRepository;
 import com.example.repository.OrderToppingRepository;
 
-import jakarta.servlet.http.HttpSession;
+
 
 /**
  * orderに関わる内容を行う
@@ -39,8 +39,7 @@ public class OrderService {
 	@Autowired
 	private OrderToppingRepository orderToppingRepository;
 	
-	@Autowired
-	private HttpSession session;
+	
 	
 	@Autowired
 	private MailSender sender;
@@ -68,11 +67,11 @@ public class OrderService {
 	 * orderドメインに足りない物をセット
 	 * @param order
 	 */
-	public void order(Order order) {
+	public void order(Order order,Integer userId,List<CartItem> cartItemList) {
 		order.setStatus(paymentMethodJudge(order));
-		order.setUserId(getUserId());
+		order.setUserId(userId);
 		Integer orderId = orderRepository.insert(order);
-		insertOrderItem(orderId);
+		insertOrderItem(orderId,cartItemList);
 		
 	}
 	
@@ -89,23 +88,16 @@ public class OrderService {
 		}
 	}
 	
-	/**
-	 * ユーザーのIdを返すメゾット
-	 * @return　userId
-	 */
-	public Integer getUserId() {
-		User user = (User) session.getAttribute("user");
-		return user.getId();
-	}
+	
 	
 	/**
 	 * order_itemsテーブルにINSERTするメゾット
 	 * 
 	 * @param orderId
 	 */
-	private void insertOrderItem(Integer orderId) {
-		@SuppressWarnings("unchecked")
-		List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
+	private void insertOrderItem(Integer orderId, List<CartItem> cartItemList) {
+		
+		
 		for (CartItem cartItem : cartItemList) {
 			OrderItem orderItem = new OrderItem();
 			BeanUtils.copyProperties(cartItem, orderItem);

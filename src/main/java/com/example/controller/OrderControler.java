@@ -14,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.example.domain.CartItem;
 import com.example.domain.Order;
 import com.example.domain.User;
 import com.example.form.OrderForm;
@@ -126,9 +127,13 @@ public class OrderControler {
 		order.setDestinationZipcode(form.getDestinationZipcode().replace("-", ""));
 		
 		order.setDeliveryTime(form.getTimestamp());
-		service.order(order);
-		//セッションからuser情報を取得し完了メールを送信
-		User user = (User)session.getAttribute("user");
+
+		User user = (User) session.getAttribute("user");
+        @SuppressWarnings("unchecked")
+        List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
+		
+		service.order(order, user.getId(), cartItemList);
+		
 		service.sendMail(user.getEmail());
 		
 		session.removeAttribute("cartItemList");
