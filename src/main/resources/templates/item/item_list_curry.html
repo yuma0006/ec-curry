@@ -106,14 +106,17 @@
           </table>
          </div> 
           <!-- ページング機能 -->
-         		<div style="text-align:center">
-				<div th:if="${itemPage.totalPages>0}" class="pagination"
-				    th:each="pageNumber : ${pageNumbers}" >
-				   <a th:href="@{/showList(size=${itemPage.size}, page=${pageNumber},searchName=${searchName})}"
-				        th:text=${pageNumber} 
-				        th:class="${pageNumber==itemPage.number + 1} ? active"></a>
-				</div>
-				 </div>
+        <div style="text-align:center">
+            <ul th:if="${itemPage.totalPages > 0}" class="pagination">
+                <!-- ページ番号 -->
+                <li th:each="pageNumber : ${pageNumbers}"
+                    th:class="${pageNumber == itemPage.number + 1} ? 'active'">
+                    <a th:href="@{/showList(size=${itemPage.size}, page=${pageNumber}, searchName=${searchName})}"
+                      th:text="${pageNumber}">
+                    </a>
+                </li>
+            </ul>
+        </div>
           
         </div>
       </div>
