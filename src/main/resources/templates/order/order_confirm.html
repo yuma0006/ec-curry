@@ -172,14 +172,15 @@
                     <div class="form-group">
                       <div class="row">
                         <div class="col-sm-12">
-                          <label th:text="${errorDeliveryDate}" class="control-label" style="color: red" for="inputPeriod">
+                          <label th:if="${errorDeliveryDate}" th:text="${errorDeliveryDate}" class="control-label" style="color: red" for="inputPeriod">
                           配達日時を入力してください</label>
                         </div>
                         <div class="col-sm-5">
                           <input
                             type="date"
                             name="orderDate"
-                            id="name"
+                            th:field="${orderForm.orderDate}"
+                            id="orderDate"
                             class="form-control input-sm"
                           />
                         </div>
@@ -187,39 +188,39 @@
                       <div class="row">
                         <div class="col-sm-12">
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="10" checked="checked"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="10"/>
                             10時
                           </label>
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="11"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="11"/>
                             11時
                           </label>
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="12"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="12"/>
                             12時 </label
                           ><br />
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="13"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="13"/>
                             13時
                           </label>
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="14"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="14"/>
                             14時
                           </label>
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="15"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="15"/>
                             15時 </label
                           ><br />
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="16"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="16"/>
                             16時
                           </label>
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="17"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="17"/>
                             17時
                           </label>
                           <label class="radio-inline">
-                            <input type="radio" name="deliveryTime" value="18"/>
+                            <input type="radio" th:field="*{deliveryTime}" value="18"/>
                             18時 </label
                           ><br />
                         </div>
