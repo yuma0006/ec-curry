@@ -78,6 +78,7 @@ public class OrderControler {
 	@RequestMapping("/order")
 	public String orderCompletion(@Validated OrderForm form, BindingResult result, Model model) {
 		// 昨日の日付を取得し配達日と比較
+
 		Date now = new Date();
 		Calendar calYesterday = Calendar.getInstance();
 		calYesterday.setTime(now);
@@ -116,11 +117,10 @@ public class OrderControler {
 		Integer deliveryDay = Integer.parseInt(day.format(form.getOrderDate().getTime()));
 
 		@SuppressWarnings("deprecation")
-		Date deliveryTime = new Date(deliveryYear - 1900, deliveryMonth - 1, deliveryDay, form.getIntegerDeliveryTime(),
-				00, 00);
-
-		if (checkTime.after(deliveryTime)) {
-			model.addAttribute("errorDeliveryDate", "今から3時間後の日時をご入力ください");
+		Date deliveryTime = new Date(deliveryYear-1900, deliveryMonth-1, deliveryDay, form.getIntegerDeliveryTime(), 00, 00);
+		
+		if(checkTime.after(deliveryTime)) {
+			model.addAttribute("errorDeliveryDate", "error.delivery.threeHour");
 			return "/order/order_confirm";
 		}
 
@@ -198,8 +198,9 @@ public class OrderControler {
 		}
 
 		List<Order> orderList = service.findByOrder(user.getId());
-		if (orderList == null) {
-			model.addAttribute("orderNothing", "注文履歴がありません");
+    
+		if(orderList == null) {
+			model.addAttribute("orderNothing","error.orderNothing");
 		} else {
 			model.addAttribute("orderList", orderList);
 		}

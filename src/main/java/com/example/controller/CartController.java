@@ -84,9 +84,9 @@ public class CartController {
 		int totalPrice = 0;
 		if(cartItemList == null) {
 			session.setAttribute("cartItemList", new LinkedList<>());
-			model.addAttribute("cartNothing", "カートの中身はございません");
+			model.addAttribute("cartNothing", "error.cartNothing");
 		} else if(cartItemList.size() == 0) {
-			model.addAttribute("cartNothing", "カートの中身はございません");
+			model.addAttribute("cartNothing", "error.cartNothing");
 		}
 		else {
 			totalPrice = service.calcTotal(cartItemList);
