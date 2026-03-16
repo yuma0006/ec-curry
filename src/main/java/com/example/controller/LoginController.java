@@ -35,7 +35,11 @@ public class LoginController {
 		LoginForm loginForm = new LoginForm();
 		return loginForm;// リクエストパラメーターにloginFormが格納された
 	}
-
+	
+	/**
+	 * ログイン画面に遷移
+	 * @return ログイン画面
+	 */
 	@RequestMapping("/toLogin")
 	public String toLogin() {
 		return "login/login";
@@ -70,6 +74,10 @@ public class LoginController {
 		}
 	}
 
+	/**
+	 * ログアウト処理
+	 * @return　ログアウト後の画面商品一覧画面
+	 */
 	@RequestMapping("/logout")
 	public String logout() {
 		User user = (User) session.getAttribute("user");
