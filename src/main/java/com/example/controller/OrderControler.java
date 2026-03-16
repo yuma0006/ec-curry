@@ -81,23 +81,18 @@ public class OrderControler {
 		yesterday.setTime(date);
 		yesterday.add(Calendar.DAY_OF_MONTH, -1);
 		date = yesterday.getTime();
-
-		if (result.hasErrors()) {
-			// illigalArgumentExsepsionで捕まるのでif文の中に記載
-			if (form.getOrderDate() == null) {
-				model.addAttribute("errorDeliveryDate", "配達日を入力してください");
-				return "order/order_confirm";
-			}
-			if (date.after(form.getOrderDate())) {
-				model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
-				return "order/order_confirm";
-			}
-
-			return "order/order_confirm";
-		}
-
-		if (date.after(form.getOrderDate())) {
-			model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
+		
+		if(result.hasErrors()) {
+			//illigalArgumentExsepsionで捕まるのでif文の中に記載
+			if(form.getOrderDate() == null) {
+				model.addAttribute("errorDeliveryDate", "error.empty.deliveryTime");
+				return "/order/order_confirm";
+			} 
+			if(date.after(form.getOrderDate())) {
+				model.addAttribute("errorDeliveryDate", "error.delivery.past");
+				return "/order/order_confirm";
+			} 
+			
 			return "/order/order_confirm";
 		}
 
@@ -118,11 +113,10 @@ public class OrderControler {
 		Integer deliveryDay = Integer.parseInt(day.format(form.getOrderDate().getTime()));
 
 		@SuppressWarnings("deprecation")
-		Date deliveryTime = new Date(deliveryYear - 1900, deliveryMonth - 1, deliveryDay, form.getIntegerDeliveryTime(),
-				00, 00);
-
-		if (checkTime.after(deliveryTime)) {
-			model.addAttribute("errorDeliveryDate", "今から3時間後の日時をご入力ください");
+		Date deliveryTime = new Date(deliveryYear-1900, deliveryMonth-1, deliveryDay, form.getIntegerDeliveryTime(), 00, 00);
+		
+		if(checkTime.after(deliveryTime)) {
+			model.addAttribute("errorDeliveryDate", "error.delivery.threeHour");
 			return "/order/order_confirm";
 		}
 
@@ -165,8 +159,9 @@ public class OrderControler {
 		}
 
 		List<Order> orderList = service.findByOrder(user.getId());
-		if (orderList == null) {
-			model.addAttribute("orderNothing", "注文履歴がありません");
+    
+		if(orderList == null) {
+			model.addAttribute("orderNothing","error.orderNothing");
 		} else {
 			model.addAttribute("orderList", orderList);
 		}

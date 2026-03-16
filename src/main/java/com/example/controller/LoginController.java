@@ -44,10 +44,12 @@ public class LoginController {
 		return "login/login";
 	}
 
+
 	/**
 	 * ログアウト処理
 	 * @return　ログアウト後の画面商品一覧画面
 	 */
+
 	@RequestMapping("/logout")
 	public String logout() {
 		session.invalidate();
