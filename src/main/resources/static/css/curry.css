@@ -26,6 +26,13 @@ span#total-price {
 .item-list-table {
   table-layout: fixed;
 }
+.item-list-table tbody.table {
+  display: flex;
+  flex-wrap: wrap;
+}
+.item-list-table tbody.table tr {
+  flex: 0 0 20%;
+}
 
 th {
   text-align: center;
@@ -37,7 +44,8 @@ th {
 @media (max-width: 768px) {
   /* テーブル全体の文字サイズを小さくする */
   .item-list-table {
-    table-layout: auto; /* スマホ時は固定幅を解除して内容に合わせる */
+    /* table-layout: auto;  */
+    /* スマホ時は固定幅を解除して内容に合わせる */
     font-size: 12px;
   }
 

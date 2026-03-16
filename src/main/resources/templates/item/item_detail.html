@@ -106,12 +106,7 @@
                   <div class="row">
                     <div class="col-xs-5 col-sm-5">
                       <label for="">数量:</label>
-                      <label
-                        class="control-label"
-                        style="color: red"
-                        for="inputError"
-                        >数量を選択してください</label
-                      >
+                      
                       <select name="quantity" class="form-control" id="currynum">
                         <option value="1">1</option>
                         <option value="2">2</option>
@@ -165,7 +160,7 @@
     </div>
     <!-- end container -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
-	<script type="text/javascript" src="js/item_deail.js"></script>
-    <script src="../static/js/bootstrap.min.js"></script>
+	  <script type="text/javascript" src="js/item_deail.js"></script>
+    <script src="/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
   </body>
 </html>

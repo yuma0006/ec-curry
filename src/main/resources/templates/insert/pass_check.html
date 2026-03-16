@@ -35,11 +35,11 @@
                
                <label th:if="${error != null}" th:text="${error}" style="color: red"></label>
                 <div class="form-group" >
-                  <label for="inputEmail">パスワード:</label>
+                  <label for="passCheck">パスワード:</label>
                   <input
                     type="text"
                     name="passCheck"
-                    id="mail"
+                    id="passCheck"
                     class="form-control"
                     th:field="*{passCheck}"
                     placeholder="0000"
@@ -62,6 +62,6 @@
     </div>
     <!-- end container -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
-    <script src="../static/js/bootstrap.min.js"></script>
+    <script src="/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
   </body>
 </html>
