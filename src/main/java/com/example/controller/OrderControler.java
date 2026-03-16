@@ -23,10 +23,8 @@ import com.example.service.OrderService;
 
 import jakarta.servlet.http.HttpSession;
 
-
 /**
  * 注文確認画面に遷移するためのコントローラー
- * 
  * 
  * @author MatsunagaDai,MiyazawaNami
  *
@@ -46,18 +44,15 @@ public class OrderControler {
 		return form;
 	}
 
-
 	@Autowired
 	private OrderService service;
 
 	@Autowired
 	private HttpSession session;
 
-
 	public OrderForm setUpOrderForm() {
 		return new OrderForm();
 	}
-
 
 	@RequestMapping("/toOrder")
 	public String toOrder() {
@@ -70,28 +65,21 @@ public class OrderControler {
 		} else {
 			return "order/order_confirm";
 		}
-
-
 	}
-
 
 	@RequestMapping("/orderCo")
 	public String orderCo() {
 		return "/order/order_confirm";
 	}
 
-
 	/**
 	 * 注文完了画面に遷移
 	 * 
-	 * 
 	 * @param form
-	 * @return 完了画面
 	 * @return 完了画面
 	 */
 	@RequestMapping("/order")
 	public String orderCompletion(@Validated OrderForm form, BindingResult result, Model model) {
-		// 昨日の日付を取得し配達日と比較
 		// 昨日の日付を取得し配達日と比較
 		Date date = new Date();
 		Calendar yesterday = Calendar.getInstance();
@@ -100,45 +88,45 @@ public class OrderControler {
 		date = yesterday.getTime();
 
 		if (result.hasErrors()) {
-	    // illigalArgumentExsepsionで捕まるのでif文の中に記載
-	    if (form.getOrderDate() == null) {
-		    log.warn("注文エラー: 配達日未入力");
-		    model.addAttribute("errorDeliveryDate", "配達日を入力してください");
-		    return "/order/order_confirm";
-	    }
-	    if (date.after(form.getOrderDate())) {
-		    log.warn("注文エラー: 配達日が過去日付 orderDate={}", form.getOrderDate());
-		    model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
-		    return "/order/order_confirm";
-	    }
+			// IllegalArgumentExceptionで捕まるのでif文の中に記載
+			if (form.getOrderDate() == null) {
+				log.warn("注文エラー: 配達日未入力");
+				model.addAttribute("errorDeliveryDate", "error.empty.deliveryTime");
+				return "/order/order_confirm";
+			}
+			if (date.after(form.getOrderDate())) {
+				log.warn("注文エラー: 配達日が過去日付 orderDate={}", form.getOrderDate());
+				model.addAttribute("errorDeliveryDate", "error.delivery.past");
+				return "/order/order_confirm";
+			}
 
-	    log.warn("注文エラー: 入力値不正");
-	    return "/order/order_confirm";
-      }
-
-    // 本日の日付を入手し配達時間をセット
+			log.warn("注文エラー: バリデーションエラー");
+			return "/order/order_confirm";
+		}
+		// 本日の日付を入手し配達時間をセット
 		Date checkTime = new Date();
 		Calendar timePlusThree = Calendar.getInstance();
-
 
 		timePlusThree.setTime(checkTime);
 		timePlusThree.add(Calendar.HOUR_OF_DAY, 3);
 		checkTime = timePlusThree.getTime();
 
-
 		SimpleDateFormat year = new SimpleDateFormat("yyyy");
 		SimpleDateFormat month = new SimpleDateFormat("MM");
 		SimpleDateFormat day = new SimpleDateFormat("dd");
-
 
 		Integer deliveryYear = Integer.parseInt(year.format(timePlusThree.getTime()));
 		Integer deliveryMonth = Integer.parseInt(month.format(form.getOrderDate().getTime()));
 		Integer deliveryDay = Integer.parseInt(day.format(form.getOrderDate().getTime()));
 
-
 		@SuppressWarnings("deprecation")
-		Date deliveryTime = new Date(deliveryYear - 1900, deliveryMonth - 1, deliveryDay, form.getIntegerDeliveryTime(),
-				00, 00);
+		Date deliveryTime = new Date(
+				deliveryYear - 1900,
+				deliveryMonth - 1,
+				deliveryDay,
+				form.getIntegerDeliveryTime(),
+				0,
+				0);
 
 		if (checkTime.after(deliveryTime)) {
 			log.warn("注文エラー: 今から3時間後以降でない deliveryDate={}, deliveryHour={}",
@@ -147,18 +135,15 @@ public class OrderControler {
 			return "/order/order_confirm";
 		}
 
-
 		Order order = new Order();
 		BeanUtils.copyProperties(form, order);
 
 		// 郵便番号のハイフンを消してドメインにセット
-
-		// 郵便番号のハイフンを消してドメインにセット
 		order.setDestinationZipcode(form.getDestinationZipcode().replace("-", ""));
-
 
 		order.setDeliveryTime(form.getTimestamp());
 		service.order(order);
+
 		// セッションからuser情報を取得し完了メールを送信
 		User user = (User) session.getAttribute("user");
 		log.info("注文完了: userId={}", user.getId());
@@ -166,23 +151,18 @@ public class OrderControler {
 		service.sendMail(user.getEmail());
 		session.removeAttribute("cartItemList");
 
-
 		return "redirect:/orderCompletion";
 	}
-
 
 	@RequestMapping("orderCompletion")
 	public String orderCompletion() {
 		return "/order/order_finished";
 	}
 
-
 	/**
 	 * 注文履歴のページを表示
 	 * 
-	 * 
 	 * @param model リクエストスコープ
-	 * @return 注文履歴
 	 * @return 注文履歴
 	 */
 	@RequestMapping("/orderHistory")
@@ -190,22 +170,19 @@ public class OrderControler {
 
 		// ユーザーの情報を拾ってくる
 		User user = (User) session.getAttribute("user");
+
 		// もしログインしていなければログインに戻す
 		if (user == null) {
 			log.warn("注文履歴表示不可: 未ログイン");
 			return "forward:/toLogin";
 		}
 
-
 		List<Order> orderList = service.findByOrder(user.getId());
-    
-		if(orderList == null) {
+		if (orderList == null) {
 			model.addAttribute("orderNothing","error.orderNothing");
 		} else {
 			model.addAttribute("orderList", orderList);
 		}
-		// 一覧まるごと出力で確認しにくいのでコメントアウト
-		// log.debug("注文履歴一覧: {}", orderList);
 
 		log.info("注文履歴表示: userId={}, orderCount={}",
 				user.getId(), orderList == null ? 0 : orderList.size());
@@ -213,14 +190,11 @@ public class OrderControler {
 		return "order/order_history";
 	}
 
-
 	@RequestMapping("orderdetail")
 	public String orderDetail(Integer id, Model model) {
 		log.info("注文詳細表示: orderId={}", id);
 		List<Order> orderList = service.orderLoad(id);
 		model.addAttribute("orderList", orderList);
-		// 冗長なのでコメントアウト
-		// log.debug("注文詳細一覧: {}", orderList);
 		return "/order/order_detail";
 	}
 }
