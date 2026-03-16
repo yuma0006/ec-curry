@@ -78,33 +78,24 @@
              
               <tr th:each="orderItem : ${orders.orderItemList}">
                 
-                <th colspan="2">
-                　<a th:href="@{'/detail?id=' + ${orderItem.item.id}}">
-                  <img th:src="@{/img_curry/} + ${orderItem.item.imagePath}"
-                  width="300"
-                  height="200"
-                  ></img>
+                <th colspan="8">
+                  <a th:href="@{'/detail?id=' + ${orderItem.item.id}}">
+                  <img th:src="@{/img_curry/} + ${orderItem.item.imagePath}" style="max-width: 100%; height: auto;"></img>
                   </a>
                 </th>
-                <th></th>
-                <th></th>
-                <th></th>
-                <th></th>
-                <th></th>
                 
-                <th colspan="5">
+                <th colspan="3">
                   
                   <span th:text="${orderItem.item.name}"></span>
                 </th>
                 
-                <th colspan="4">
+                <th colspan="6">
                 	<label></label><br>
                 	<span th:each="orderTopping : ${orderItem.orderTopping}">
                 		<span th:if="${orderTopping.topping.name == null}">なし</span>
                 		<span th:text="・ + ${orderTopping.topping.name}"></span><br>
                 	</span>
                 </th>
-                <th></th>
                 <th colspan="5">
                   <label>サイズ：</label>
                   <span th:text="${orderItem.size}"></span><br>
@@ -133,6 +124,6 @@
     <!-- end container -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
 	<script type="text/javascript" src="js/item_deail.js"></script>
-    <script src="../static/js/bootstrap.min.js"></script>
+    <script src="/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
   </body>
 </html>

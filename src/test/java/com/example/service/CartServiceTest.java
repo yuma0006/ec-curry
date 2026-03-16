@@ -1,5 +1,279 @@
 package com.example.service;
 
-public class CartServiceTest {
+import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
+import java.util.LinkedList;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.example.domain.CartItem;
+import com.example.domain.Topping;
+import com.example.form.ItemCartInForm;
+
+/**
+ * {@link CartService} の単体テストクラス。
+ *
+ * <p>
+ * {@link CartService} は外部依存を持たないため、Mockitoによるモック化は不要。
+ * ビジネスロジックを直接単体で検証する。
+ * </p>
+ *
+ * <p>
+ * テスト対象メソッド一覧:
+ * </p>
+ * <ul>
+ * <li>{@link CartService#getPriceSize(ItemCartInForm)}</li>
+ * <li>{@link CartService#getToppingIndex(List, List)}</li>
+ * <li>{@link CartService#calcTotal(List)}</li>
+ * </ul>
+ *
+ * @author toyodadaiki
+ *
+ * @see CartService
+ */
+@ExtendWith(MockitoExtension.class)
+class CartServiceTest {
+
+  /**
+   * テスト対象の {@link CartService}。
+   */
+  @InjectMocks
+  private CartService cartService;
+
+  /**
+   * {@link CartService#setupForm()} のテストグループ。
+   *
+   * <p>
+   * {@link ItemCartInForm} のインスタンスを生成して返す処理を検証する。
+   * </p>
+   */
+  @Nested
+  @DisplayName("setupForm() のテスト")
+  class SetupForm {
+
+    /**
+     * 戻り値が {@code null} でなく、{@link ItemCartInForm} のインスタンスであることを確認する。
+     */
+    @Test
+    @DisplayName("正常系: ItemCartInFormのインスタンスが返される")
+    void returnItemCartInFormInstance() {
+      ItemCartInForm result = cartService.setupForm();
+
+      assertNotNull(result);
+      assertInstanceOf(ItemCartInForm.class, result);
+    }
+  }
+
+  /**
+   * {@link CartService#getPriceSize(ItemCartInForm)} のテストグループ。
+   *
+   * <p>
+   * サイズに応じた商品金額を返す処理を検証する。
+   * </p>
+   */
+  @Nested
+  @DisplayName("getPriceSize() のテスト")
+  class GetPriceSize {
+
+    /**
+     * サイズが {@code "M"} の場合、Mサイズの金額が返されることを確認する。
+     */
+    @Test
+    @DisplayName("サイズがMのとき、priceMを返す")
+    void returnPriceM_whenSizeIsM() {
+      ItemCartInForm form = new ItemCartInForm();
+      form.setSize("M");
+      form.setPriceM(1000);
+      form.setPriceL(1500);
+
+      Integer result = cartService.getPriceSize(form);
+
+      assertEquals(1000, result);
+    }
+
+    /**
+     * サイズが {@code "L"} の場合、Lサイズの金額が返されることを確認する。
+     */
+    @Test
+    @DisplayName("サイズがLのとき、priceLを返す")
+    void returnPriceL_whenSizeIsL() {
+      ItemCartInForm form = new ItemCartInForm();
+      form.setSize("L");
+      form.setPriceM(1000);
+      form.setPriceL(1500);
+
+      Integer result = cartService.getPriceSize(form);
+
+      assertEquals(1500, result);
+    }
+  }
+
+  /**
+   * {@link CartService#getToppingIndex(List, List)} のテストグループ。
+   *
+   * <p>
+   * トッピング一覧とインデックスリストをもとに、選択済みトッピングのリストを返す処理を検証する。
+   * </p>
+   */
+  @Nested
+  @DisplayName("getToppingIndex() のテスト")
+  class GetToppingIndex {
+
+    /**
+     * {@code toppingIndex} が {@code null} の場合、空リストが返されることを確認する。
+     */
+    @Test
+    @DisplayName("toppingIndexがnullのとき、空リストが返される")
+    void returnEmptyList_whenToppingIndexIsNull() {
+      List<Topping> toppingList = createSampleToppingList();
+
+      List<Topping> result = cartService.getToppingIndex(toppingList, null);
+
+      assertNotNull(result);
+      assertTrue(result.isEmpty());
+    }
+
+    /**
+     * {@code toppingIndex} に1件のインデックスが含まれる場合、
+     * 対応するトッピングが1件返されることを確認する。
+     */
+    @Test
+    @DisplayName("toppingIndexが1件のとき、対応するトッピングが1件返される")
+    void returnOneToping_whenToppingIndexHasOneElement() {
+      List<Topping> toppingList = createSampleToppingList();
+
+      List<Topping> result = cartService.getToppingIndex(toppingList, List.of("0"));
+
+      assertNotNull(result);
+      assertEquals(1, result.size());
+      assertEquals(toppingList.get(0), result.get(0));
+    }
+
+    /**
+     * {@code toppingIndex} に複数のインデックスが含まれる場合、
+     * 対応する複数のトッピングが返されることを確認する。
+     */
+    @Test
+    @DisplayName("toppingIndexが複数のとき、対応するトッピングが複数返される")
+    void returnMultipleToppings_whenToppingIndexHasMultipleElements() {
+      List<Topping> toppingList = createSampleToppingList();
+
+      List<Topping> result = cartService.getToppingIndex(toppingList, List.of("0", "1"));
+
+      assertNotNull(result);
+      assertEquals(2, result.size());
+      assertEquals(toppingList.get(0), result.get(0));
+      assertEquals(toppingList.get(1), result.get(1));
+    }
+  }
+
+  /**
+   * {@link CartService#calcTotal(List)} のテストグループ。
+   *
+   * <p>
+   * カートアイテムの小計合計金額を計算する処理を検証する。
+   * </p>
+   */
+  @Nested
+  @DisplayName("calcTotal() のテスト")
+  class CalcTotal {
+
+    /**
+     * カートアイテムが1件の場合、その小計金額が合計として返されることを確認する。
+     */
+    @Test
+    @DisplayName("CartItemが1件のとき、小計金額が合計として返される")
+    void returnSubTotal_whenOneCartItem() {
+      CartItem cartItem = createSampleCartItem("M", 1000, 1, new LinkedList<>());
+      // Mサイズ・トッピングなし・数量1 → (1000 + 0) * 1 = 1000
+
+      Integer result = cartService.calcTotal(List.of(cartItem));
+
+      assertEquals(1000, result);
+    }
+
+    /**
+     * カートアイテムが複数件の場合、各小計の合計金額が返されることを確認する。
+     */
+    @Test
+    @DisplayName("CartItemが複数件のとき、小計の合計金額が返される")
+    void returnSumOfSubTotals_whenMultipleCartItems() {
+      CartItem cartItem1 = createSampleCartItem("M", 1000, 1, new LinkedList<>());
+      // Mサイズ・トッピングなし・数量1 → 1000
+      CartItem cartItem2 = createSampleCartItem("L", 1500, 2, new LinkedList<>());
+      // Lサイズ・トッピングなし・数量2 → 1500 * 2 = 3000
+
+      Integer result = cartService.calcTotal(List.of(cartItem1, cartItem2));
+
+      assertEquals(4000, result);
+    }
+
+    /**
+     * カートアイテムにトッピングが含まれる場合、トッピング料金が加算された合計金額が返されることを確認する。
+     */
+    @Test
+    @DisplayName("トッピングありのCartItemのとき、トッピング料金が加算された合計金額が返される")
+    void returnTotalWithToppingPrice_whenCartItemHasTopping() {
+      Topping topping = new Topping();
+      List<Topping> toppings = List.of(topping);
+      CartItem cartItem = createSampleCartItem("M", 1000, 1, toppings);
+      // Mサイズ・トッピング1件(200円)・数量1 → (1000 + 200) * 1 = 1200
+
+      Integer result = cartService.calcTotal(List.of(cartItem));
+
+      assertEquals(1200, result);
+    }
+
+    /**
+     * カートアイテムが空リストの場合、合計金額が {@code 0} で返されることを確認する。
+     */
+    @Test
+    @DisplayName("CartItemが空リストのとき、0が返される")
+    void returnZero_whenCartItemListIsEmpty() {
+      Integer result = cartService.calcTotal(new LinkedList<>());
+
+      assertEquals(0, result);
+    }
+  }
+
+  // =========================================================
+  // ヘルパー
+  // =========================================================
+
+  /**
+   * テスト用のサンプルトッピングリストを生成するヘルパーメソッド。
+   *
+   * @return 2件のダミートッピングを持つリスト
+   */
+  private List<Topping> createSampleToppingList() {
+    Topping topping1 = new Topping();
+    topping1.setId(1);
+    Topping topping2 = new Topping();
+    topping2.setId(2);
+    return List.of(topping1, topping2);
+  }
+
+  /**
+   * テスト用のサンプル {@link CartItem} を生成するヘルパーメソッド。
+   *
+   * @param size      商品サイズ（{@code "M"} または {@code "L"}）
+   * @param itemPrice 商品の元々の金額
+   * @param quantity  数量
+   * @param toppings  トッピングリスト
+   * @return ダミーデータが設定された {@link CartItem} オブジェクト
+   */
+  private CartItem createSampleCartItem(String size, Integer itemPrice, Integer quantity, List<Topping> toppings) {
+    CartItem cartItem = new CartItem();
+    cartItem.setSize(size);
+    cartItem.setItemPrice(itemPrice);
+    cartItem.setQuantity(quantity);
+    cartItem.setToppingList(toppings);
+    return cartItem;
+  }
 }
