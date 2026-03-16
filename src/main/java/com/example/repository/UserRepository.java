@@ -21,6 +21,7 @@ public class UserRepository {
 		user.setEmail(rs.getString("email"));
 		user.setPassword(rs.getString("password"));
 		user.setZipcode(rs.getString("zipcode"));
+		user.setAddress(rs.getString("address"));
 		user.setTelephone(rs.getString("telephone"));
 		return user;
 	};
@@ -30,6 +31,7 @@ public class UserRepository {
 	
 	public User  findByMailAddress(String email) {
 		String sql ="SELECT * FROM users WHERE email=:email";
+	
 		
 		SqlParameterSource param = new MapSqlParameterSource().addValue("email",email);
 		
