@@ -13,29 +13,29 @@ import jakarta.validation.constraints.Size;
 public class InsertForm {
 
 	//ユーザー氏名
-	@NotBlank(message="名前を入力して下さい")
+	@NotBlank(message="{error.empty.name}")
 	private String name;
-	@NotBlank(message="メールアドレスを入力して下さい")
-	@Email(message="メールアドレスの形式が不正です")
+	@NotBlank(message="{error.empty.email}")
+	@Email(message="{error.mail.format}")
 	//メールアドレス
 	private String email;
 	//郵便番号
-	@NotBlank(message="郵便番号を入力して下さい")
-	@Pattern(regexp = "^[0-9]{3}-[0-9]{4}$", message="郵便番号はXXX-XXXXの形式で入力してください")
+	@NotBlank(message="{error.empty.zipCode}")
+	@Pattern(regexp = "^[0-9]{3}-[0-9]{4}$", message="{error.zipCode}")
 	private String zipcode;
 	//住所
-	@NotBlank(message="住所を入力して下さい")
+	@NotBlank(message="{error.empty.address}")
 	private String address;
 	//電話番号
-	@NotBlank(message="電話番号を入力して下さい")
-	@Pattern(regexp = "^[0-9]+-[0-9]+-[0-9]+$", message="電話番号はXXXX-XXXX-XXXXの形式で入力してください")
+	@NotBlank(message="{error.empty.phone}")
+	@Pattern(regexp = "^[0-9]+-[0-9]+-[0-9]+$", message="{error.telephone}")
 	private String telephone;
 	//パスワード
-	@NotBlank(message="パスワードを入力して下さい")
-	@Size(min=8, max=16, message="パスワードは８文字以上１６文字以内で設定してください")
+	@NotBlank(message="{error.empty.password}")
+	@Size(min=8, max=16, message="{password.size}")
 	private String password;
 	//確認用パスワード
-	@NotBlank(message="確認用パスワードを入力して下さい")
+	@NotBlank(message="{error.empty.confirmPassword}")
 	private String confirmPassword;
 	
 	//ゲッターセッター

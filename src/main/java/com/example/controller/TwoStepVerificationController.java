@@ -105,7 +105,7 @@ public class TwoStepVerificationController {
 			session.setAttribute("email", email);
 			return "redirect:/insert";
 		} else {
-			model.addAttribute("error", "入力された値が違います");
+			model.addAttribute("error","error.number.not.match");
 			return "/insert/pass_check";
 		}
 	}

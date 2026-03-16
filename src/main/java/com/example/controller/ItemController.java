@@ -64,7 +64,7 @@ public class ItemController {
 			if (itemList == null) {
 				log.warn("商品検索結果なし: searchName={}", searchName);
 				itemList = itemService.findAll();
-				model.addAttribute("message", "該当する商品がありません");
+				model.addAttribute("message", "error.itemNothing");
 			}
 		}
 

@@ -100,32 +100,23 @@ public class OrderControler {
 		date = yesterday.getTime();
 
 		if (result.hasErrors()) {
-			// illigalArgumentExsepsionで捕まるのでif文の中に記載
-			if (form.getOrderDate() == null) {
-				log.warn("注文エラー: 配達日未入力");
-				model.addAttribute("errorDeliveryDate", "配達日を入力してください");
-				return "/order/order_confirm";
-			}
-			if (date.after(form.getOrderDate())) {
-				log.warn("注文エラー: 配達日が過去日付 orderDate={}", form.getOrderDate());
-				model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
-				return "/order/order_confirm";
-			}
+	    // illigalArgumentExsepsionで捕まるのでif文の中に記載
+	    if (form.getOrderDate() == null) {
+		    log.warn("注文エラー: 配達日未入力");
+		    model.addAttribute("errorDeliveryDate", "配達日を入力してください");
+		    return "/order/order_confirm";
+	    }
+	    if (date.after(form.getOrderDate())) {
+		    log.warn("注文エラー: 配達日が過去日付 orderDate={}", form.getOrderDate());
+		    model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
+		    return "/order/order_confirm";
+	    }
 
-			log.warn("注文エラー: 入力値不正");
-			return "/order/order_confirm";
-		}
+	    log.warn("注文エラー: 入力値不正");
+	    return "/order/order_confirm";
+      }
 
-		if (date.after(form.getOrderDate())) {
-			log.warn("注文エラー: 配達日が過去日付 orderDate={}", form.getOrderDate());
-			model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
-			return "/order/order_confirm";
-		}
-
-		// 本日の日付を入手し配達時間をセット
-		}
-
-		// 本日の日付を入手し配達時間をセット
+    // 本日の日付を入手し配達時間をセット
 		Date checkTime = new Date();
 		Calendar timePlusThree = Calendar.getInstance();
 
@@ -152,7 +143,7 @@ public class OrderControler {
 		if (checkTime.after(deliveryTime)) {
 			log.warn("注文エラー: 今から3時間後以降でない deliveryDate={}, deliveryHour={}",
 					form.getOrderDate(), form.getIntegerDeliveryTime());
-			model.addAttribute("errorDeliveryDate", "今から3時間後の日時をご入力ください");
+			model.addAttribute("errorDeliveryDate", "error.delivery.threeHour");
 			return "/order/order_confirm";
 		}
 
@@ -207,10 +198,9 @@ public class OrderControler {
 
 
 		List<Order> orderList = service.findByOrder(user.getId());
-		if (orderList == null) {
-			model.addAttribute("orderNothing", "注文履歴がありません");
-		if (orderList == null) {
-			model.addAttribute("orderNothing", "注文履歴がありません");
+    
+		if(orderList == null) {
+			model.addAttribute("orderNothing","error.orderNothing");
 		} else {
 			model.addAttribute("orderList", orderList);
 		}

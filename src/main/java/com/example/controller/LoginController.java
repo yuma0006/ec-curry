@@ -78,6 +78,7 @@ public class LoginController {
 	 * ログアウト処理
 	 * @return　ログアウト後の画面商品一覧画面
 	 */
+
 	@RequestMapping("/logout")
 	public String logout() {
 		User user = (User) session.getAttribute("user");
