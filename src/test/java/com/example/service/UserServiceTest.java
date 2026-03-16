@@ -1,5 +1,4 @@
 
-
 package com.example.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.example.domain.User;
 import com.example.repository.UserRepository;
+import jakarta.servlet.http.HttpSession;
 
 
 
@@ -151,7 +151,6 @@ public class UserServiceTest {
 
         userService.sendMail(email, checkPass);
 
-        
         verify(mailSender, times(1)).send(any(SimpleMailMessage.class));
     }
 
@@ -177,12 +176,11 @@ public class UserServiceTest {
     @DisplayName("パスワードチェック：入力値がセッションの値と一致する場合 OK を返すこと")
     void checkpass_Success() {
         String numPass = "1234";
-        String sessionPass = "1234";
 
+        String sessionPass = "1234";
         String result = userService.checkpass(numPass,sessionPass);
 
         assertEquals("OK", result);
-        
     }
 
     /**
@@ -193,6 +191,7 @@ public class UserServiceTest {
     @DisplayName("パスワードチェック：入力値がセッションの値と不一致の場合 NO を返すこと")
     void checkpass_Fail() {
         String numPass = "5678";
+
         String sessionPass = "1234";
        
 
@@ -213,5 +212,5 @@ public class UserServiceTest {
         String result = userService.checkpass("1234", null);
 
         assertEquals("NO", result);
-    }
+
 }
