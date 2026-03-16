@@ -19,3 +19,6 @@ server:
   servlet:
     session:
       tracking-modes: cookie
+mail:
+  from: curry-admin@example.com
+  subject: 【ラクラクカリー】ご注文ありがとうございました

@@ -1,5 +1,6 @@
 package com.example.controller;
 
+import java.sql.Timestamp; 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -14,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.example.domain.CartItem;
 import com.example.domain.Order;
 import com.example.domain.User;
 import com.example.form.OrderForm;
@@ -76,11 +78,11 @@ public class OrderControler {
 	@RequestMapping("/order")
 	public String orderCompletion(@Validated OrderForm form, BindingResult result, Model model) {
 		// 昨日の日付を取得し配達日と比較
-		Date date = new Date();
-		Calendar yesterday = Calendar.getInstance();
-		yesterday.setTime(date);
-		yesterday.add(Calendar.DAY_OF_MONTH, -1);
-		date = yesterday.getTime();
+		Date now = new Date();
+		Calendar calYesterday = Calendar.getInstance();
+		calYesterday.setTime(now);
+        calYesterday.add(Calendar.DAY_OF_MONTH, -1);
+        Date yesterday = calYesterday.getTime();
 
 		if (result.hasErrors()) {
 			// illigalArgumentExsepsionで捕まるのでif文の中に記載
@@ -88,7 +90,7 @@ public class OrderControler {
 				model.addAttribute("errorDeliveryDate", "配達日を入力してください");
 				return "order/order_confirm";
 			}
-			if (date.after(form.getOrderDate())) {
+			if (yesterday.after(form.getOrderDate())) {
 				model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
 				return "order/order_confirm";
 			}
@@ -96,10 +98,6 @@ public class OrderControler {
 			return "order/order_confirm";
 		}
 
-		if (date.after(form.getOrderDate())) {
-			model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
-			return "/order/order_confirm";
-		}
 
 		// 本日の日付を入手し配達時間をセット
 		Date checkTime = new Date();
@@ -126,17 +124,52 @@ public class OrderControler {
 			return "/order/order_confirm";
 		}
 
+		// --- 【修正箇所】配達日時の組み立てロジックの刷新 ---
+        /**
+         * 1970年問題を解決するため、Calendarクラスを使用して
+         * 「ユーザーが選択した日付」と「ユーザーが選択した時間」を正確に合成します。
+         */
+        Calendar deliveryCal = Calendar.getInstance();
+        // ユーザーがフォームで入力した日付をセット (例: 2026/03/16)
+        deliveryCal.setTime(form.getOrderDate()); 
+        // ユーザーが選択した時間をセット (例: 10時)
+        deliveryCal.set(Calendar.HOUR_OF_DAY, form.getIntegerDeliveryTime());
+        deliveryCal.set(Calendar.MINUTE, 0);
+        deliveryCal.set(Calendar.SECOND, 0);
+        deliveryCal.set(Calendar.MILLISECOND, 0);
+
+        // 合成した日時をDate型およびTimestamp型として取得
+        Date deliveryDate = deliveryCal.getTime();
+        Timestamp deliveryTimestamp = new Timestamp(deliveryCal.getTimeInMillis());
+
+        // 現在時刻から3時間後の時刻を計算してチェック
+        Calendar calThreeHoursLater = Calendar.getInstance();
+        calThreeHoursLater.setTime(now);
+        calThreeHoursLater.add(Calendar.HOUR_OF_DAY, 3);
+        
+        if (calThreeHoursLater.getTime().after(deliveryDate)) {
+            model.addAttribute("errorDeliveryDate", "今から3時間後の日時をご入力ください");
+            return "/order/order_confirm";
+        }
+
 		Order order = new Order();
 		BeanUtils.copyProperties(form, order);
 
 		// 郵便番号のハイフンを消してドメインにセット
 		order.setDestinationZipcode(form.getDestinationZipcode().replace("-", ""));
 
-		order.setDeliveryTime(form.getTimestamp());
-		service.order(order);
-		// セッションからuser情報を取得し完了メールを送信
-		User user = (User) session.getAttribute("user");
-		service.sendMail(user.getEmail());
+		order.setDeliveryTime(deliveryTimestamp);
+		
+		// ① セッションから必要な情報をあらかじめ取り出す
+        User user = (User) session.getAttribute("user");
+        @SuppressWarnings("unchecked")
+        List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
+
+        // ② 引数を増やして呼び出す（パズルのピースを合わせる）
+        service.order(order, user.getId(), cartItemList);
+
+        // ③ メール送信も新しいルール (Order, String) で呼び出す
+        service.sendMail(order, user.getEmail());
 
 		session.removeAttribute("cartItemList");
 
