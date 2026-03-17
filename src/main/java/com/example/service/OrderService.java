@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,13 +30,13 @@ import java.text.SimpleDateFormat;
 
 /**
  * orderに関わる内容を行う
- *
  * @author naramasato
  *
  */
 @Service
 @Transactional
 public class OrderService {
+
 
     @Autowired
     private OrderRepository orderRepository;
@@ -218,4 +220,3 @@ public class OrderService {
             throw new RuntimeException("メールテンプレートの読み込みに失敗しました", e);
         }
     }
-}
