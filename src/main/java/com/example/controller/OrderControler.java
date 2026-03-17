@@ -169,7 +169,7 @@ public class OrderControler {
         service.order(order, user.getId(), cartItemList);
 
         // ③ メール送信も新しいルール (Order, String) で呼び出す
-        service.sendMail(order, user.getEmail());
+        service.sendMail(order, user.getEmail(), cartItemList);
 
 		session.removeAttribute("cartItemList");
 
