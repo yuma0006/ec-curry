@@ -9,6 +9,19 @@ spring:
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+  ai:
+    openai:
+      api-key: ${CEREBRAS_API_KEY}
+      base-url: https://api.cerebras.ai
+      chat:
+        options:
+          model: llama3.1-8b
+          temperature: 0.7
+      # ↓↓ 音声・画像モデルは使わないので無効化（起動エラー防止）
+      speech:
+        api-key: dummy-not-used
+      image:
+        api-key: dummy-not-used
 
 logging:
   file:
