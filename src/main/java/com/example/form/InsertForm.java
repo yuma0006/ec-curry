@@ -31,8 +31,11 @@ public class InsertForm {
 	@Pattern(regexp = "^[0-9]+-[0-9]+-[0-9]+$", message="{error.telephone}")
 	private String telephone;
 	//パスワード
-	@NotBlank(message="{error.empty.password}")
-	@Size(min=8, max=16, message="{password.size}")
+	@NotBlank(message="パスワードを入力して下さい")
+	@Size(min=8, max=16, message="パスワードは８文字以上１６文字以内で設定してください")
+	@Pattern(
+    regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$",
+    message = "パスワードは英大文字、英小文字、数字をそれぞれ1文字以上含めてください")
 	private String password;
 	//確認用パスワード
 	@NotBlank(message="{error.empty.confirmPassword}")
