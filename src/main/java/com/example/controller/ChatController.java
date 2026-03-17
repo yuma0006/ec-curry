@@ -7,11 +7,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * AIチャット機能のRestControllerクラス
- * /api/chat への POST リクエストを受け取り、AIの返答をJSONで返す
  */
 @RestController
 @RequestMapping("/api/chat")
@@ -29,7 +27,7 @@ public class ChatController {
      * チャットメッセージを受け取り、AIの返答を返す
      *
      * リクエストボディ（JSON）:
-     *   sessionId       : 会話セッションID（省略時は自動生成）
+     *   sessionId       : 会話セッションID（省略・null可）
      *   message         : ユーザーの発言（必須）
      *   itemName        : 表示中の商品名（省略可）
      *   itemDescription : 表示中の商品説明（省略可）
@@ -37,47 +35,38 @@ public class ChatController {
      * レスポンスボディ（JSON）:
      *   reply     : AIの返答テキスト
      *   sessionId : セッションID（次回リクエスト時に引き継ぐ）
-     *
-     * @param body リクエストボディ
-     * @return AIの返答
      */
     @PostMapping
     public ResponseEntity<Map<String, String>> chat(
             @RequestBody Map<String, String> body) {
 
-        String sessionId = body.getOrDefault("sessionId",
-                UUID.randomUUID().toString());
+        String sessionId = body.get("sessionId");   // nullのままOK（Service側で生成）
         String message = body.get("message");
         String itemName = body.getOrDefault("itemName", "");
         String itemDescription = body.getOrDefault("itemDescription", "");
 
         log.info("チャットリクエスト: sessionId={}, message={}", sessionId, message);
 
-        // メッセージが空の場合はエラーを返す
         if (message == null || message.isBlank()) {
             log.warn("メッセージが空のリクエスト: sessionId={}", sessionId);
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "メッセージが空です"));
         }
 
-        String reply = chatService.chat(sessionId, message, itemName, itemDescription);
+        ChatService.ChatResult result = chatService.chat(
+                sessionId, message, itemName, itemDescription);
 
-        log.info("チャットレスポンス: sessionId={}, reply={}", sessionId, reply);
+        log.info("チャットレスポンス: sessionId={}, reply={}",
+                result.sessionId(), result.reply());
 
         return ResponseEntity.ok(Map.of(
-                "reply", reply,
-                "sessionId", sessionId
+                "reply", result.reply(),
+                "sessionId", result.sessionId()
         ));
     }
 
     /**
      * 指定セッションの会話履歴をリセットする
-     *
-     * リクエストボディ（JSON）:
-     *   sessionId : リセット対象のセッションID
-     *
-     * @param body リクエストボディ
-     * @return リセット完了メッセージ
      */
     @PostMapping("/reset")
     public ResponseEntity<Map<String, String>> reset(

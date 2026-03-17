@@ -10,6 +10,7 @@ import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -33,16 +34,26 @@ public class ChatService {
     }
 
     /**
+     * チャット結果を保持するRecord（sessionId + reply をセットで返す）
+     */
+    public record ChatResult(String sessionId, String reply) {}
+
+    /**
      * AIにメッセージを送り、返答を返す
      *
-     * @param sessionId       会話セッションID（ブラウザごとに別会話になる）
+     * @param sessionId       会話セッションID（nullの場合は自動生成）
      * @param userMessage     ユーザーの発言
      * @param itemName        表示中の商品名
      * @param itemDescription 表示中の商品説明
-     * @return AIの返答テキスト
+     * @return ChatResult（sessionId + AIの返答テキスト）
      */
-    public String chat(String sessionId, String userMessage,
-                       String itemName, String itemDescription) {
+    public ChatResult chat(String sessionId, String userMessage,
+                           String itemName, String itemDescription) {
+
+        // nullまたは空の場合はUUIDを生成（ConcurrentHashMapはnullキー禁止）
+        if (sessionId == null || sessionId.isBlank()) {
+            sessionId = UUID.randomUUID().toString();
+        }
 
         // セッションIDに対応した会話履歴を取得（なければ新規作成）
         ChatMemory memory = memoryMap.computeIfAbsent(sessionId, id ->
@@ -81,7 +92,7 @@ public class ChatService {
                 .call()
                 .content();
 
-        return reply;
+        return new ChatResult(sessionId, reply);
     }
 
     /**
@@ -90,7 +101,9 @@ public class ChatService {
      * @param sessionId リセット対象のセッションID
      */
     public void clearSession(String sessionId) {
-        memoryMap.remove(sessionId);
+        if (sessionId != null) {
+            memoryMap.remove(sessionId);
+        }
     }
 
     /**
