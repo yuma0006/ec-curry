@@ -3,6 +3,8 @@ package com.example.service;
 import java.util.Collections;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -19,6 +21,9 @@ import com.example.repository.ToppingRepository;
 @Transactional
 public class ItemService {
 
+	/** ログ出力用Logger */
+	private static final Logger log = LoggerFactory.getLogger(ItemService.class);
+
 	@Autowired
 	private ItemRepository repository;
 	
@@ -31,7 +36,7 @@ public class ItemService {
 	
 	public List<Item> findByName(String name){
 		if(name == null || "".equals(name)) {
-			System.out.println("here!!");
+			log.debug("商品名未入力のため全件取得");
 			return repository.findAll();
 		} else {
 			return repository.findByName(name);
@@ -65,8 +70,8 @@ public class ItemService {
 		return repository.getAllNames();
 	}
 	
-	 /** 商品をページごとに表示
-	 * 
+	 /** 
+	 * 商品をページごとに表示
 	 * 
 	 */
 	public Page<Item> showListPaging(int page, int size, List<Item> itemList){
@@ -86,7 +91,8 @@ public class ItemService {
 	 	        list = itemList.subList(startItemCount, toIndex);
 	 	    }
 	    
-	    System.out.println(itemList + "！");
+		// 丸ごと出力は情報量が多いため、コメントアウト
+		// log.debug("itemList = {}", itemList);
 	    // 上記で作成した該当ページに表示させる従業員一覧をページングできる形に変換して返す
 	    Page<Item> employeePage
 	      = new PageImpl<Item>(list, PageRequest.of(page, size), itemList.size());

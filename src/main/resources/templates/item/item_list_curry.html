@@ -37,10 +37,10 @@
             <div class="panel-body">
               <form method="post" th:action="@{/showList}" class="form-horizontal">
                 <div class="form-group">
-                  <label for="code" class="control-label col-sm-2"
+                  <label for="name" class="control-label col-sm-2"
                     >商品名</label
                     >
-                    <span th:if="${message} != null" th:text="${message}" style="color:red"></span>
+                    <span th:if="${message} != null" th:text="#{${message}}" style="color:red"></span>
                   <div class="col-sm-9">
                   
                     <input
@@ -106,14 +106,17 @@
           </table>
          </div> 
           <!-- ページング機能 -->
-         		<div style="text-align:center">
-				<div th:if="${itemPage.totalPages>0}" class="pagination"
-				    th:each="pageNumber : ${pageNumbers}" >
-				   <a th:href="@{/showList(size=${itemPage.size}, page=${pageNumber},searchName=${searchName})}"
-				        th:text=${pageNumber} 
-				        th:class="${pageNumber==itemPage.number + 1} ? active"></a>
-				</div>
-				 </div>
+        <div style="text-align:center">
+            <ul th:if="${itemPage.totalPages > 0}" class="pagination">
+                <!-- ページ番号 -->
+                <li th:each="pageNumber : ${pageNumbers}"
+                    th:class="${pageNumber == itemPage.number + 1} ? 'active'">
+                    <a th:href="@{/showList(size=${itemPage.size}, page=${pageNumber}, searchName=${searchName})}"
+                      th:text="${pageNumber}">
+                    </a>
+                </li>
+            </ul>
+        </div>
           
         </div>
       </div>
