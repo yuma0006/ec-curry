@@ -40,7 +40,10 @@ public class Config {
                 .requestMatchers("/mailsend").permitAll()
                 .requestMatchers("/passCheck").permitAll()
                 .requestMatchers("/check").permitAll() 
-                           
+                .requestMatchers("/inCart").permitAll()
+                .requestMatchers("/showCart").permitAll()
+                .requestMatchers("/delete").permitAll()
+                .requestMatchers("/detail").permitAll()
                 .anyRequest().authenticated()).formLogin(login -> login
                         .loginPage("/toLogin")
                         .loginProcessingUrl("/login")
