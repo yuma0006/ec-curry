@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.example.domain.User;
 import com.example.repository.UserRepository;
 
-import jakarta.servlet.http.HttpSession;
+
 
 @Service
 @Transactional
@@ -23,8 +23,7 @@ public class UserService {
 	/** ログ出力用Logger */
 	private static final Logger log = LoggerFactory.getLogger(UserService.class);
 	
-	@Autowired
-	private HttpSession session;
+	
 
 	@Autowired
 	private UserRepository repository;
@@ -68,8 +67,7 @@ public class UserService {
 	 */
 	public void sendMail(String email, String checkPass) {
         SimpleMailMessage msg = new SimpleMailMessage();
-        session.setAttribute("checkPass", checkPass);
-        session.setAttribute("emailcheck", email);
+        
 
         msg.setFrom("curry-admin@example.com");
         msg.setTo(email);
@@ -102,13 +100,9 @@ public class UserService {
 	 * @param numPass　入力された数字
 	 * @return
 	 */
-	public String checkpass(String numPass) {
-		String checkPass =(String) session.getAttribute("checkPass");
-		String email = (String) session.getAttribute("emailcheck");
-		
-		if(checkPass.equals(numPass)) {
-			log.info("2段階認証成功: email={}", email);
-			session.removeAttribute("checkPass");
+
+	public String checkpass(String numPass,String sessionPass) {	
+		if(sessionPass != null && sessionPass.equals(numPass)) {
 			return "OK";
 		} else {
 			log.warn("2段階認証失敗: email={}", email);

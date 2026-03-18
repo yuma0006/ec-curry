@@ -20,6 +20,9 @@ public class OrderItem {
 	private Item item;
 	//注文したトッピングのList
 	private List<OrderTopping> orderTopping;
+
+	
+	
 	
 	//ゲッターとセッター
 	public Integer getId() {
@@ -78,4 +81,5 @@ public class OrderItem {
 			return (item.getPriceL()+(this.getOrderTopping().size() * 300)) * this.getQuantity();
 		}		
 	}
+
 }
