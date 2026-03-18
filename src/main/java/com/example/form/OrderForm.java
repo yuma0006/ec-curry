@@ -17,30 +17,30 @@ public class OrderForm {
 	//合計金額
 	private Integer totalPrice;
 	//お届け先　氏名
-	@NotBlank(message="名前を入力して下さい")
+	@NotBlank(message="{error.empty.name}")
 	private String destinationName;
 	//お届け先　メールアドレス
-	@NotBlank(message="メールアドレスを入力して下さい")
-	@Email(message="メールアドレスの形式が不正です")
+	@NotBlank(message="{error.empty.email}")
+	@Email(message="{error.mail.format}")
 	private String destinationEmail;
 	//お届け先　郵便番号
-	@NotBlank(message="郵便番号を入力して下さい")
-	@Pattern(regexp = "^[0-9]{3}-[0-9]{4}$", message="郵便番号はXXX-XXXXの形式で入力してください")
+	@NotBlank(message="{error.empty.zipCode}")
+	@Pattern(regexp = "^[0-9]{3}-[0-9]{4}$", message="{error.zipCode}")
 	private String destinationZipcode;
 	//お届け先　住所
-	@NotBlank(message="住所を入力して下さい")
+	@NotBlank(message="{error.empty.address}")
 	private String destinationAddress;
 	//お届け先　電話番号
-	@NotBlank(message="電話番号を入力して下さい")
-	@Pattern(regexp = "^[0-9]+-[0-9]+-[0-9]+$", message="電話番号はXXXX-XXXX-XXXXの形式で入力してください")
+	@NotBlank(message="{error.empty.phone}")
+	@Pattern(regexp = "^[0-9]+-[0-9]+-[0-9]+$", message="{error.telephone}")
 	private String destinationTel;
 	//日付
 	private Date orderDate ;
 	//お届け時間
-	@NotNull(message="配達日時を入力してください")
+	@NotNull(message="{error.empty.deliveryTime}")
 	private String deliveryTime;
 	//支払い方法
-	@NotNull(message="支払い方法を入力してください")
+	@NotNull(message="{error.empty.paymentMethod}")
 	private Integer paymentMethod;
 	
 	public Timestamp getTimestamp() {
@@ -49,10 +49,8 @@ public class OrderForm {
 			try {
 				date = sdf.parse(deliveryTime);
 				Timestamp ts = new Timestamp(date.getTime());
-				System.out.println(ts);
 				return ts;
 			} catch (ParseException e) {
-				e.printStackTrace();
 				return null;
 			}
 	}

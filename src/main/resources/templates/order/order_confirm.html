@@ -172,7 +172,8 @@
                     <div class="form-group">
                       <div class="row">
                         <div class="col-sm-12">
-                          <label th:if="${errorDeliveryDate}" th:text="${errorDeliveryDate}" class="control-label" style="color: red" for="inputPeriod">
+                          <label th:if="${errorDeliveryDate != null}" th:text="#{${errorDeliveryDate}}" class="control-label" style="color: red" for="inputPeriod">
+
                           配達日時を入力してください</label>
                         </div>
                         <div class="col-sm-5">
