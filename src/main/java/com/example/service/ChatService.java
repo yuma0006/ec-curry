@@ -107,13 +107,12 @@ public class ChatService {
     }
 
     /**
-     * トッピング一覧をプロンプト用テキストに変換する
+     * 全てのトッピングをプロンプト用テキストに変換する
      */
     private String buildToppingInfo() {
-        List<Topping> toppings = toppingRepository.findAllTopping();
-        return toppings.stream()
-                .map(t -> "%s: Mサイズ %d円 / Lサイズ %d円"
-                        .formatted(t.getName(), t.getPriceM(), t.getPriceL()))
-                .collect(Collectors.joining("\n"));
+    List<Topping> toppings = toppingRepository.findAllTopping();
+    return toppings.stream()
+        .map(Topping::getName)  // ← 名前だけ
+        .collect(Collectors.joining("\n"));
     }
 }
