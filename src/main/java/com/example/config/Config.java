@@ -42,7 +42,7 @@ public class Config {
                 .requestMatchers("/mailsend").permitAll()
                 .requestMatchers("/passCheck").permitAll()
                 .requestMatchers("/check").permitAll()
-                .requestMatchers("/api/chat/**").permitAll() // チャットAPIはログインなしでも呼べるようにする
+                .requestMatchers("/api/chat/**").authenticated() // ログイン必須
                 .anyRequest().authenticated()).formLogin(login -> login
                         .loginPage("/toLogin")
                         .loginProcessingUrl("/login")
