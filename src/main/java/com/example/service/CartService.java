@@ -144,4 +144,36 @@ public class CartService {
 		// SQLで ON DELETE CASCADE を設定したので、トッピングは自動で消える
 		cartItemRepository.deleteById(cartItemId);
 	}
+
+	/**
+	 * ゲスト時のカート情報をログイン済みユーザーのカートに統合する。
+	 */
+	public void mergeCart(String previousSessionId, Integer userId) {
+		if (previousSessionId == null || userId == null) {
+			return;
+		}
+
+		// ゲスト時のカートを取得
+		Cart guestCart = cartRepository.findBySessionId(previousSessionId);
+		if (guestCart == null) {
+			return;
+		}
+
+		// ユーザーの正規カートを取得（なければ作成）
+		Cart userCart = cartRepository.findByUserId(userId);
+		if (userCart == null) {
+			// ユーザー用のカートレコードがない場合、ゲスト時のカートレコードをユーザーIDに紐付け直す
+			guestCart.setUserId(userId);
+			cartRepository.save(guestCart);
+		} else {
+			// すでにユーザー用のカートがある場合、ゲストカートのアイテムをユーザーカートに移す
+			List<CartItem> guestItems = cartItemRepository.findByCartId(guestCart.getId());
+			for (CartItem item : guestItems) {
+				item.setCartId(userCart.getId());
+				cartItemRepository.save(item);
+			}
+			// ゲスト時のカートレコード自体は不要になるため削除
+			cartRepository.deleteById(guestCart.getId());
+		}
+	}
 }

@@ -67,9 +67,12 @@ public class CartController {
 		User user = (User) session.getAttribute("user");
 		Integer userId = (user != null) ? user.getId() : null;
 
-		// ゲストユーザーの場合、セッションを明示的に開始してIDを固定化する
-		if (userId == null && session.isNew()) {
-			session.setAttribute("sessionInit", true);
+		// ゲストユーザーの場合、セッションを明示的に開始してIDを固定化し、追跡用IDを属性に持つ
+		if (userId == null) {
+			if (session.isNew()) {
+				session.setAttribute("sessionInit", true);
+			}
+			session.setAttribute("previousSessionId", session.getId());
 		}
 		String sessionId = session.getId();
 

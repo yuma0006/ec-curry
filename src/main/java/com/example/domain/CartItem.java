@@ -88,6 +88,8 @@ public class CartItem {
 	}
 
 	public Integer getSubTotal() {
+		if (size == null)
+			return 0;
 		if (size.equals("M")) {
 			return (this.getItemPrice() + (this.getToppingList().size() * 200)) * this.getQuantity();
 		} else {
