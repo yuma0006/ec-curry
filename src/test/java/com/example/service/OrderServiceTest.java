@@ -426,6 +426,7 @@ class OrderServiceTest {
       verify(sender).send(captor.capture());
       assertEquals("注文完了！！！", captor.getValue().getSubject());
     }
+  }
 
 
     /**
@@ -466,4 +467,19 @@ class OrderServiceTest {
       order.setId(id);
 
     }
+
+    order.setUserId(10);
+    order.setStatus(0);
+    order.setTotalPrice(1500);
+    order.setOrderDate(new Date(System.currentTimeMillis()));
+    order.setDestinationName("テスト太郎");
+    order.setDestinationEmail("test@example.com");
+    order.setDestinationZipcode("123-4567");
+    order.setDestinationAddress("東京都渋谷区1-2-3");
+    order.setDestinationTel("090-0000-0000");
+    order.setDeliveryTime(new Timestamp(System.currentTimeMillis()));
+    order.setPaymentMethod(1);
+    return order;
+  }
+
 }
