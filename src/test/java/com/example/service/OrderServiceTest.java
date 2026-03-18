@@ -424,6 +424,7 @@ class OrderServiceTest {
       verify(sender).send(captor.capture());
       assertEquals("注文完了！！！", captor.getValue().getSubject());
     }
+  }
 
 
     /**
@@ -476,4 +477,5 @@ class OrderServiceTest {
     order.setPaymentMethod(1);
     return order;
   }
+
 }
