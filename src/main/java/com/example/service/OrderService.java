@@ -21,8 +21,6 @@ import com.example.repository.OrderItemRepository;
 import com.example.repository.OrderRepository;
 import com.example.repository.OrderToppingRepository;
 
-
-
 /**
  * orderに関わる内容を行う
  * 
@@ -76,15 +74,14 @@ public class OrderService {
 	 * 
 	 * @param order
 	 */
-	public void order(Order order,Integer userId,List<CartItem> cartItemList) {
+	public void order(Order order, Integer userId, List<CartItem> cartItemList) {
 		order.setStatus(paymentMethodJudge(order));
 		order.setUserId(userId);
 		Integer orderId = orderRepository.insert(order);
-		insertOrderItem(orderId);
+		insertOrderItem(orderId, cartItemList);
 
 		// DB上のカートをクリア
-		Integer userId = getUserId();
-		com.example.domain.Cart cart = cartService.getOrCreateCart(userId, session.getId());
+		com.example.domain.Cart cart = cartService.getOrCreateCart(userId);
 		if (cart != null) {
 			cartService.clearCart(cart.getId());
 			log.info("DB上のカートをクリアしました: cartId={}, userId={}", cart.getId(), userId);

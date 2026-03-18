@@ -14,7 +14,7 @@
   </head>
   <body>
     <div class="container">
-		<div th:insert="header::header">
+		<div th:insert="~{header::header}">
 		</div>
       <!-- table -->
       <div class="row">
@@ -96,7 +96,7 @@
                 <td>
                   <div class="text-center">
                   <form th:action="@{/delete}">
-                  <input type="hidden" name="index" th:value="${status.index}">
+                  <input type="hidden" name="id" th:value="${cart.id}">
                     <button type="submit" class="btn btn-primary" >削除</button>
                   	</form>
                   </div>

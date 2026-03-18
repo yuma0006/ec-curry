@@ -84,6 +84,16 @@ public class CartService {
 	}
 
 	/**
+	 * ユーザーIDに基づいてカートを取得、存在しなければ作成する。
+	 * 
+	 * @param userId ユーザーID
+	 * @return カート情報
+	 */
+	public Cart getOrCreateCart(Integer userId) {
+		return getOrCreateCart(userId, null);
+	}
+
+	/**
 	 * ユーザーIDまたはセッションIDに基づいてカートを取得、存在しなければ作成する。
 	 */
 	public Cart getOrCreateCart(Integer userId, String sessionId) {
