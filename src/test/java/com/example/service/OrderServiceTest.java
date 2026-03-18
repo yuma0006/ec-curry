@@ -30,13 +30,15 @@ import com.example.repository.OrderItemRepository;
 import com.example.repository.OrderRepository;
 import com.example.repository.OrderToppingRepository;
 
-import jakarta.servlet.http.HttpSession;
+
+
 
 /**
  * {@link OrderService} の単体テストクラス。
  *
  * <p>
- * Mockito を使用して依存するリポジトリ・セッション・メール送信機能をモック化し、
+
+ * Mockito を使用して依存するリポジトリ・メール送信機能をモック化し、
  * {@code OrderService} のビジネスロジックを単体で検証する。
  * </p>
  *
@@ -47,6 +49,8 @@ import jakarta.servlet.http.HttpSession;
  * <li>{@link OrderService#orderLoad(int)}</li>
  * <li>{@link OrderService#findByOrder(int)}</li>
  * <li>{@link OrderService#paymentMethodJudge(Order)}</li>
+
+ * <li>{@link OrderService#order(Order, Integer, List)}</li>
  * <li>{@link OrderService#getUserId()}</li>
  * <li>{@link OrderService#order(Order)}</li>
  * <li>{@link OrderService#sendMail(String)}</li>
@@ -71,9 +75,6 @@ class OrderServiceTest {
   @Mock
   private OrderToppingRepository orderToppingRepository;
 
-  /** HTTPセッションのモック。ユーザー情報やカート情報の取得に使用する。 */
-  @Mock
-  private HttpSession session;
 
   /** メール送信機能のモック。 */
   @Mock
@@ -97,9 +98,11 @@ class OrderServiceTest {
   @DisplayName("orderLoad() のテスト")
   class OrderLoad {
 
+
     /**
      * リポジトリの {@code orderLoad} が呼び出され、その結果がそのまま返されることを確認する。
      */
+
     @Test
     @DisplayName("正常系: orderRepositoryのorderLoadを呼び出し結果を返す")
     void delegateToRepository() {
@@ -112,9 +115,11 @@ class OrderServiceTest {
       verify(orderRepository, times(1)).orderLoad(1);
     }
 
+
     /**
      * リポジトリが空リストを返した場合、空リストがそのまま返されることを確認する。
      */
+
     @Test
     @DisplayName("正常系: 空リストが返る場合もそのまま返す")
     void returnEmptyList_whenRepositoryReturnsEmpty() {
@@ -138,9 +143,11 @@ class OrderServiceTest {
   @DisplayName("findByOrder() のテスト")
   class FindByOrder {
 
+
     /**
      * リポジトリの {@code findByOrdertable} が呼び出され、その結果がそのまま返されることを確認する。
      */
+
     @Test
     @DisplayName("正常系: orderRepositoryのfindByOrdertableを呼び出し結果を返す")
     void delegateToRepository() {
@@ -153,9 +160,11 @@ class OrderServiceTest {
       verify(orderRepository, times(1)).findByOrdertable(10);
     }
 
+
     /**
      * リポジトリが空リストを返した場合、空リストがそのまま返されることを確認する。
      */
+
     @Test
     @DisplayName("正常系: 空リストが返る場合もそのまま返す")
     void returnEmptyList_whenRepositoryReturnsEmpty() {
@@ -179,9 +188,11 @@ class OrderServiceTest {
   @DisplayName("paymentMethodJudge() のテスト")
   class PaymentMethodJudge {
 
+
     /**
      * 支払い方法が {@code 1}（クレジットカード等）の場合、ステータス {@code 1} が返されることを確認する。
      */
+
     @Test
     @DisplayName("支払い方法が1のとき、statusが1を返す")
     void returnStatus1_whenPaymentMethodIs1() {
@@ -193,9 +204,11 @@ class OrderServiceTest {
       assertEquals(1, result);
     }
 
+
     /**
      * 支払い方法が {@code 2}（代金引換等）の場合、ステータス {@code 2} が返されることを確認する。
      */
+
     @Test
     @DisplayName("支払い方法が2のとき、statusが2を返す")
     void returnStatus2_whenPaymentMethodIs2() {
@@ -207,9 +220,11 @@ class OrderServiceTest {
       assertEquals(2, result);
     }
 
+
     /**
      * 支払い方法が {@code 1} 以外の未定義値の場合、デフォルトとしてステータス {@code 2} が返されることを確認する。
      */
+
     @Test
     @DisplayName("支払い方法が1以外の場合、statusが2を返す")
     void returnStatus2_whenPaymentMethodIsOther() {
@@ -222,128 +237,75 @@ class OrderServiceTest {
     }
   }
 
-  /**
-   * {@link OrderService#getUserId()} のテストグループ。
-   *
-   * <p>
-   * セッションに格納されたユーザー情報からIDを取得する処理を検証する。
-   * </p>
-   */
-  @Nested
-  @DisplayName("getUserId() のテスト")
-  class GetUserId {
-
-    /**
-     * セッションに格納された {@link User} のIDが正しく返されることを確認する。
-     */
-    @Test
-    @DisplayName("正常系: セッションのuserからidを返す")
-    void returnUserId_fromSession() {
-      User user = new User();
-      user.setId(42);
-      when(session.getAttribute("user")).thenReturn(user);
-
-      Integer result = orderService.getUserId();
-
-      assertEquals(42, result);
-    }
-
-    /**
-     * 異なるユーザーIDを持つ {@link User} でも正しいIDが返されることを確認する。
-     */
-    @Test
-    @DisplayName("正常系: 異なるuserIdでも正しく返す")
-    void returnCorrectUserId_forDifferentUser() {
-      User user = new User();
-      user.setId(99);
-      when(session.getAttribute("user")).thenReturn(user);
-
-      Integer result = orderService.getUserId();
-
-      assertEquals(99, result);
-    }
-  }
+  // 【削除】Serviceから getUserId() メソッドが削除されたため、テストも削除
 
   /**
-   * {@link OrderService#order(Order)} のテストグループ。
+   * {@link OrderService#order(Order, Integer, List)} のテストグループ。
    *
    * <p>
-   * 注文確定処理全体（ステータス設定・注文登録・明細登録・トッピング登録）を検証する。
-   * </p>
+   * セッション依存を排除し、引数で渡されたデータに基づく注文確定処理全体を検証する。
    */
+
   @Nested
   @DisplayName("order() のテスト")
   class OrderMethod {
 
-    /**
-     * {@code status} と {@code userId} が正しくセットされ、
-     * {@link OrderRepository#insert(Order)} が呼び出されることを確認する。
-     */
     @Test
     @DisplayName("正常系: statusとuserIdがセットされorderRepositoryのinsertが呼ばれる")
     void setStatusAndUserIdAndCallInsert() {
       Order order = createSampleOrder(null);
       order.setPaymentMethod(1);
 
-      User user = new User();
-      user.setId(10);
-      when(session.getAttribute("user")).thenReturn(user);
+      // 【変更】引数として渡すデータを直接定義
+      Integer userId = 10;
+      List<CartItem> cartItemList = new ArrayList<>();
+
       when(orderRepository.insert(order)).thenReturn(100);
 
-      List<CartItem> cartItemList = new ArrayList<>();
-      when(session.getAttribute("cartItemList")).thenReturn(cartItemList);
-
-      orderService.order(order);
+      // 【変更】新しい引数形式で呼び出し
+      orderService.order(order, userId, cartItemList);
 
       assertEquals(1, order.getStatus());
       assertEquals(10, order.getUserId());
       verify(orderRepository, times(1)).insert(order);
     }
 
-    /**
-     * トッピングなしの {@link CartItem} が存在する場合、
-     * {@link OrderItemRepository#order(OrderItem)} が呼び出され、
-     * {@link OrderToppingRepository#insert(OrderTopping)} は呼び出されないことを確認する。
-     */
     @Test
     @DisplayName("正常系: トッピングなしのCartItemでorderItemRepositoryが呼ばれる")
     void callOrderItemRepository_whenCartItemHasNoTopping() {
       Order order = createSampleOrder(null);
       order.setPaymentMethod(2);
 
-      User user = new User();
-      user.setId(5);
-      when(session.getAttribute("user")).thenReturn(user);
-      when(orderRepository.insert(order)).thenReturn(200);
-
+      Integer userId = 5;
       CartItem cartItem = new CartItem();
       cartItem.setToppingList(new ArrayList<>());
       List<CartItem> cartItemList = List.of(cartItem);
-      when(session.getAttribute("cartItemList")).thenReturn(cartItemList);
+
+      when(orderRepository.insert(order)).thenReturn(200);
       when(orderItemRepository.order(any(OrderItem.class))).thenReturn(300);
 
-      orderService.order(order);
+      orderService.order(order, userId, cartItemList);
+
 
       verify(orderItemRepository, times(1)).order(any(OrderItem.class));
       verify(orderToppingRepository, never()).insert(any(OrderTopping.class));
     }
+
 
     /**
      * トッピングありの {@link CartItem} が存在する場合、
      * トッピングの件数分だけ {@link OrderToppingRepository#insert(OrderTopping)}
      * が呼び出されることを確認する。
      */
+
     @Test
     @DisplayName("正常系: トッピングありのCartItemでorderToppingRepositoryが呼ばれる")
     void callOrderToppingRepository_whenCartItemHasTopping() {
       Order order = createSampleOrder(null);
       order.setPaymentMethod(1);
 
-      User user = new User();
-      user.setId(5);
-      when(session.getAttribute("user")).thenReturn(user);
-      when(orderRepository.insert(order)).thenReturn(200);
 
+      Integer userId = 5;
       Topping topping1 = new Topping();
       topping1.setId(1);
       Topping topping2 = new Topping();
@@ -351,13 +313,16 @@ class OrderServiceTest {
 
       CartItem cartItem = new CartItem();
       cartItem.setToppingList(List.of(topping1, topping2));
-      when(session.getAttribute("cartItemList")).thenReturn(List.of(cartItem));
+      List<CartItem> cartItemList = List.of(cartItem);
+
+      when(orderRepository.insert(order)).thenReturn(200);
       when(orderItemRepository.order(any(OrderItem.class))).thenReturn(300);
 
-      orderService.order(order);
+      orderService.order(order, userId, cartItemList);
 
       verify(orderToppingRepository, times(2)).insert(any(OrderTopping.class));
     }
+
 
     /**
      * 複数の {@link CartItem} が存在する場合、
@@ -369,19 +334,19 @@ class OrderServiceTest {
       Order order = createSampleOrder(null);
       order.setPaymentMethod(1);
 
-      User user = new User();
-      user.setId(5);
-      when(session.getAttribute("user")).thenReturn(user);
-      when(orderRepository.insert(order)).thenReturn(200);
 
+      Integer userId = 5;
       CartItem cartItem1 = new CartItem();
       cartItem1.setToppingList(new ArrayList<>());
       CartItem cartItem2 = new CartItem();
       cartItem2.setToppingList(new ArrayList<>());
-      when(session.getAttribute("cartItemList")).thenReturn(List.of(cartItem1, cartItem2));
+
+      List<CartItem> cartItemList = List.of(cartItem1, cartItem2);
+
+      when(orderRepository.insert(order)).thenReturn(200);
       when(orderItemRepository.order(any(OrderItem.class))).thenReturn(300);
 
-      orderService.order(order);
+      orderService.order(order, userId, cartItemList);
 
       verify(orderItemRepository, times(2)).order(any(OrderItem.class));
     }
@@ -398,9 +363,11 @@ class OrderServiceTest {
   @DisplayName("sendMail() のテスト")
   class SendMail {
 
+
     /**
      * {@link MailSender#send(SimpleMailMessage)} が1回だけ呼び出されることを確認する。
      */
+
     @Test
     @DisplayName("正常系: MailSenderのsendが1回呼ばれる")
     void callSenderSendOnce() {
@@ -409,9 +376,11 @@ class OrderServiceTest {
       verify(sender, times(1)).send(any(SimpleMailMessage.class));
     }
 
+
     /**
      * 送信先メールアドレスが引数で渡されたアドレスに正しくセットされることを確認する。
      */
+
     @Test
     @DisplayName("正常系: 送信先メールアドレスが正しくセットされる")
     void setCorrectToAddress() {
@@ -424,9 +393,11 @@ class OrderServiceTest {
       assertArrayEquals(new String[] { "user@example.com" }, msg.getTo());
     }
 
+
     /**
      * 送信元メールアドレスが {@code curry-admin@example.com} に正しくセットされることを確認する。
      */
+
     @Test
     @DisplayName("正常系: 送信元アドレスが正しくセットされる")
     void setCorrectFromAddress() {
@@ -438,9 +409,11 @@ class OrderServiceTest {
       assertEquals("curry-admin@example.com", captor.getValue().getFrom());
     }
 
+
     /**
      * メールの件名が {@code "注文完了！！！"} に正しくセットされることを確認する。
      */
+
     @Test
     @DisplayName("正常系: 件名が正しくセットされる")
     void setCorrectSubject() {
@@ -452,9 +425,10 @@ class OrderServiceTest {
       assertEquals("注文完了！！！", captor.getValue().getSubject());
     }
 
+
     /**
      * メールの本文が {@code "ラクラクカリー より　注文完了"} に正しくセットされることを確認する。
-     */
+
     @Test
     @DisplayName("正常系: 本文が正しくセットされる")
     void setCorrectText() {
@@ -471,6 +445,7 @@ class OrderServiceTest {
   // ヘルパー
   // =========================================================
 
+
   /**
    * テスト用のサンプル {@link Order} オブジェクトを生成するヘルパーメソッド。
    *
@@ -482,6 +457,7 @@ class OrderServiceTest {
    * @param id 注文ID。{@code null} の場合はIDをセットしない
    * @return ダミーデータが設定された {@link Order} オブジェクト
    */
+
   private Order createSampleOrder(Integer id) {
     Order order = new Order();
     if (id != null) {
