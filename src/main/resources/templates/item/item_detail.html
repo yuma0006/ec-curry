@@ -278,7 +278,6 @@
 <script src="/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
 
 <script>
-  let sessionId = null;
   let isChatOpen = false;
   let isComposing = false;  // IME変換中フラグ
 
@@ -320,7 +319,6 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        sessionId: sessionId,
         message: message,
         itemName: itemName,
         itemDescription: itemDescription
@@ -340,7 +338,6 @@
     .then(data => {
       removeLastAiMessage();
       if (data.reply) {
-        sessionId = data.sessionId;
         appendMessage('ai', data.reply);
       } else {
         appendMessage('ai', '申し訳ありません、エラーが発生しました。');
@@ -363,16 +360,8 @@
   }
 
   function resetChat() {
-    if (sessionId) {
-      fetch('/api/chat/reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: sessionId })
-      });
-    }
-    sessionId = null;
     document.getElementById('chat-messages').innerHTML =
-      '<div class="chat-msg-ai"><span>会話をリセットしました。またご質問があればどうぞ😊</span></div>';
+        '<div class="chat-msg-ai"><span>会話をリセットしました。またご質問があればどうぞ😊</span></div>';
   }
 
   function appendMessage(role, text) {
