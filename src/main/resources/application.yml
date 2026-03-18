@@ -16,7 +16,7 @@ spring:
       chat:
         options:
           model: llama3.1-8b
-          temperature: 0.1
+          temperature: 0.2
           max-tokens: 300
       # ↓↓ 音声・画像モデルは使わないので無効化（起動エラー防止）
       speech:
