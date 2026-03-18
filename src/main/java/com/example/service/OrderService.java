@@ -20,13 +20,15 @@ import com.example.domain.Order;
 import com.example.domain.OrderItem;
 import com.example.domain.OrderTopping;
 import com.example.domain.Topping;
-import com.example.domain.User;
+
 import com.example.repository.OrderItemRepository;
 import com.example.repository.OrderRepository;
 import com.example.repository.OrderToppingRepository;
 
+
 import jakarta.servlet.http.HttpSession;
 import java.text.SimpleDateFormat;
+
 
 /**
  * orderに関わる内容を行う
@@ -36,6 +38,7 @@ import java.text.SimpleDateFormat;
 @Service
 @Transactional
 public class OrderService {
+
 
 
     @Autowired
@@ -220,4 +223,5 @@ public class OrderService {
             throw new RuntimeException("メールテンプレートの読み込みに失敗しました", e);
         }
     }
+
 }

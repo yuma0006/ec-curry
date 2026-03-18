@@ -15,8 +15,9 @@ public class OrderTopping {
 	private Integer orderItemId;
 	//topping情報
 	private Topping topping;
+
 	
-	public Integer getId() {
+	Integer getId() {
 		return id;
 	}
 	public void setId(Integer id) {
@@ -45,6 +46,7 @@ public class OrderTopping {
 		return "OrderTopping [id=" + id + ", toppingId=" + toppingId + ", orderItemId=" + orderItemId + ", topping="
 				+ topping + "]";
 	}
+
 	
 	
 }

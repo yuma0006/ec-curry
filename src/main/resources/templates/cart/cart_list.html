@@ -54,7 +54,7 @@
               <tr>
               	<th colspan="5">
               		<br>
-              		<h3 th:if="${cartNothing != null}" th:text="${cartNothing}"></h3>
+              		<h3 th:if="${cartNothing != null}" th:text="#{${cartNothing}}"></h3>
               	</th>
               </tr>
              
@@ -85,7 +85,7 @@
                   </div>
                 </td>
                 <td>
-                  <ul th:if="${toppingList==null}" th:each="topping:${cart.toppingList}">
+                  <ul th:each="topping:${cart.toppingList}">
                     <li th:if="${cart.size=='M'}" th:text="${topping.name}+${topping.priceM}+'円'" >ピーマン300円</li>
                     <li th:if="${cart.size=='L'}" th:text="${topping.name}+${topping.priceL}+'円'" >ピーマン300円</li>
                   </ul>
@@ -96,7 +96,7 @@
                 <td>
                   <div class="text-center">
                   <form th:action="@{/delete}">
-                  <input type="hidden" name="index" th:value="${status.index}">
+                  <input type="hidden" name="id" th:value="${cart.id}">
                     <button type="submit" class="btn btn-primary" >削除</button>
                   	</form>
                   </div>

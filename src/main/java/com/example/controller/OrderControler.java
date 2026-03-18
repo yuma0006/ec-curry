@@ -173,6 +173,7 @@ public class OrderControler {
 		order.setDestinationZipcode(form.getDestinationZipcode().replace("-", ""));
 
 
+
 		order.setDeliveryTime(deliveryTimestamp);
 		
 		// ① セッションから必要な情報をあらかじめ取り出す
@@ -187,6 +188,7 @@ public class OrderControler {
         service.sendMail(order, user.getEmail(), cartItemList);
 
 	    	session.removeAttribute("cartItemList");
+
 
 		    return "redirect:/orderCompletion";
 	}
