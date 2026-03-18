@@ -193,7 +193,7 @@ public class OrderService {
             SimpleDateFormat sdfDelivery = new SimpleDateFormat("yyyy年MM月dd日 HH時");
             String formattedDeliveryTime = sdfDelivery.format(order.getDeliveryTime());
 
-            SimpleDateFormat sdfOrder = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+            SimpleDateFormat sdfOrder = new SimpleDateFormat("yyyy年MM月dd日 HH時mm分");
             String now = sdfOrder.format(new java.util.Date());
 
             // 5. テンプレート内の変数を一括置換
@@ -220,3 +220,4 @@ public class OrderService {
             throw new RuntimeException("メールテンプレートの読み込みに失敗しました", e);
         }
     }
+}
