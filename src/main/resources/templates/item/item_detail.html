@@ -322,7 +322,17 @@
         itemDescription: itemDescription
       })
     })
-    .then(res => res.json())
+    .then(res => {
+      // ログインページにリダイレクトされた場合
+      if (res.redirected || res.status === 401 || res.status === 403) {
+        throw new Error('unauthorized');
+      }
+      // サーバーエラーの場合
+      if (!res.ok) {
+        throw new Error('server_error');
+      }
+      return res.json();
+    })
     .then(data => {
       removeLastAiMessage();
       if (data.reply) {
@@ -332,9 +342,16 @@
         appendMessage('ai', '申し訳ありません、エラーが発生しました。');
       }
     })
-    .catch(() => {
+    .catch((err) => {
       removeLastAiMessage();
-      appendMessage('ai', '通信エラーが発生しました。');
+      // ✅ 追加：エラー原因によってメッセージを出し分け
+      if (err.message === 'unauthorized') {
+        appendMessage('ai', 'チャットを使うにはログインが必要です。');
+      } else if (err.message === 'server_error') {
+        appendMessage('ai', 'サーバーエラーが発生しました。しばらくしてからお試しください。');
+      } else {
+        appendMessage('ai', '通信エラーが発生しました。');
+      }
     })
     .finally(() => {
       sendBtn.disabled = false;
