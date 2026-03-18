@@ -176,4 +176,22 @@ public class CartService {
 			cartRepository.deleteById(guestCart.getId());
 		}
 	}
+
+	/**
+	 * カートIDに紐づくすべてのアイテム（項目、トッピング、カート本体）を削除する。
+	 */
+	public void clearCart(Integer cartId) {
+		// 1. カート内の全アイテムを取得
+		List<CartItem> items = cartItemRepository.findByCartId(cartId);
+
+		for (CartItem item : items) {
+			// 2. 各アイテムに紐づくトッピングを明示的に削除
+			cartToppingRepository.deleteByCartItemId(item.getId());
+			// 3. アイテム自体を削除
+			cartItemRepository.deleteById(item.getId());
+		}
+
+		// 4. 親のカートレコードを削除
+		cartRepository.deleteById(cartId);
+	}
 }

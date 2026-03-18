@@ -71,6 +71,9 @@ public class OrderService {
 		return orderRepository.findByOrdertable(id);
 	}
 
+	@Autowired
+	private CartService cartService;
+
 	/**
 	 * orderドメインに足りない物をセット
 	 * 
@@ -84,6 +87,14 @@ public class OrderService {
 
 		Integer orderId = orderRepository.insert(order);
 		insertOrderItem(orderId);
+
+		// DB上のカートをクリア
+		Integer userId = getUserId();
+		com.example.domain.Cart cart = cartService.getOrCreateCart(userId, session.getId());
+		if (cart != null) {
+			cartService.clearCart(cart.getId());
+			log.info("DB上のカートをクリアしました: cartId={}, userId={}", cart.getId(), userId);
+		}
 
 		log.info("注文処理完了: orderId={}, userId={}", orderId, order.getUserId());
 
