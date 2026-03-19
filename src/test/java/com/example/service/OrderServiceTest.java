@@ -4,26 +4,26 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import java.sql.Date;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
-
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 import org.springframework.mail.MailSender;
 import org.springframework.mail.SimpleMailMessage;
-
+import org.springframework.test.util.ReflectionTestUtils;
 import com.example.domain.CartItem;
 import com.example.domain.Order;
-import com.example.domain.OrderItem;
-import com.example.domain.OrderTopping;
 import com.example.domain.Topping;
 import com.example.domain.User;
 import com.example.repository.OrderItemRepository;
@@ -38,6 +38,8 @@ import com.example.repository.OrderToppingRepository;
  *
  * <p>
 
+ * Mockito を使用して依存リソースをモック化し、100%のカバレッジを達成する。
+ * </p>
  * Mockito を使用して依存するリポジトリ・メール送信機能をモック化し、
  * {@code OrderService} のビジネスロジックを単体で検証する。
  * </p>
@@ -57,11 +59,11 @@ import com.example.repository.OrderToppingRepository;
  * </ul>
  *
  * @author toyodadaiki
- *
  * @see OrderService
  */
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
+
 
   /** 注文情報を操作するリポジトリのモック。 */
   @Mock
@@ -463,7 +465,9 @@ class OrderServiceTest {
     Order order = new Order();
     if (id != null) {
       order.setId(id);
+
     }
+
     order.setUserId(10);
     order.setStatus(0);
     order.setTotalPrice(1500);
