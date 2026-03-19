@@ -64,4 +64,64 @@ class ToppingRepositoryTest {
         );
         assertTrue(exists);
     }
+
+    @Test
+    @DisplayName("ピーマンのトッピング情報を正しく取得")
+    void findAllTopping_shouldContainCorrectGreenPepperTopping() {
+        List<Topping> toppingList = toppingRepository.findAllTopping();
+        boolean exists = toppingList.stream().anyMatch(topping ->
+            "ピーマン".equals(topping.getName())
+            && topping.getPriceM() == 200
+            && topping.getPriceL() == 300
+        );
+        assertTrue(exists);
+    }
+
+    @Test
+    @DisplayName("イタリアンソーセージのトッピング情報を正しく取得")
+    void findAllTopping_shouldContainCorrectItalianSausageTopping() {
+        List<Topping> toppingList = toppingRepository.findAllTopping();
+        boolean exists = toppingList.stream().anyMatch(topping ->
+            "イタリアンソーセージ".equals(topping.getName())
+            && topping.getPriceM() == 200
+            && topping.getPriceL() == 300
+        );
+        assertTrue(exists);
+    }
+
+    @Test
+    @DisplayName("全てのトッピングにIDが採番されていること")
+    void findAllTopping_allToppingsShouldHaveId() {
+        List<Topping> toppingList = toppingRepository.findAllTopping();
+        assertTrue(toppingList.stream().allMatch(t -> t.getId() > 0));
+    }
+
+    @Test
+    @DisplayName("全てのトッピングに名前が設定されていること")
+    void findAllTopping_allToppingsShouldHaveName() {
+        List<Topping> toppingList = toppingRepository.findAllTopping();
+        assertTrue(toppingList.stream().allMatch(t -> t.getName() != null && !t.getName().isEmpty()));
+    }
+
+    @Test
+    @DisplayName("全てのトッピングのM価格が正の数であること")
+    void findAllTopping_allMPriceShouldBePositive() {
+        List<Topping> toppingList = toppingRepository.findAllTopping();
+        assertTrue(toppingList.stream().allMatch(t -> t.getPriceM() >= 0));
+    }
+
+    @Test
+    @DisplayName("全てのトッピングのL価格が正の数であること")
+    void findAllTopping_allLPriceShouldBePositive() {
+        List<Topping> toppingList = toppingRepository.findAllTopping();
+        assertTrue(toppingList.stream().allMatch(t -> t.getPriceL() >= 0));
+    }
+
+    @Test
+    @DisplayName("重複するIDが存在しないこと")
+    void findAllTopping_noDuplicateIds() {
+        List<Topping> toppingList = toppingRepository.findAllTopping();
+        long uniqueCount = toppingList.stream().map(Topping::getId).distinct().count();
+        assertEquals(toppingList.size(), uniqueCount);
+    }
 }
