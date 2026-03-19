@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -40,7 +40,7 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
     #chat-messages {
-      height: 250px;
+      height: 400px;
       overflow-y: auto;
       padding: 10px;
       background: #f9f9f9;
@@ -247,6 +247,7 @@
   </form>
 
   <!-- チャットウィジェット -->
+  <sec:authorize access="isAuthenticated()"></sec:authorize>
   <div id="chat-widget">
     <button id="chat-toggle-btn" onclick="toggleChat()">
       🍛 アレルギーについてAIに質問する ▲
@@ -264,11 +265,12 @@
       <button id="chat-reset-btn" onclick="resetChat()">会話をリセット</button>
       <div id="chat-input-area">
         <!-- onkeydown属性なし：JS側のcompositionイベントで制御 -->
-        <input id="chat-input" type="text" placeholder="メッセージを入力..." maxlength="200"/>
+        <input id="chat-input" type="text" placeholder="メッセージを入力..." maxlength="100"/>
         <button id="chat-send-btn" onclick="sendMessage()">送信</button>
       </div>
     </div>
   </div>
+  </sec:authorize>
 
 </div>
 <!-- end container -->
