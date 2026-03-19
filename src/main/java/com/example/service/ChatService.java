@@ -81,7 +81,7 @@ public class ChatService {
         // ── 肉・魚介系 ──────────────────────────────────────────────
         Map.entry("ツナマヨ", "卵・乳成分・小麦・大豆"),
         Map.entry("イカ", "軟体類・小麦"),
-        Map.entry("プルコギ", "牛肉・小麦・大豆・ごま・胡麻・ゴマ・鶏肉・ゼラチン"),
+        Map.entry("プルコギ", "牛肉・小麦・大豆・ごま・鶏肉・ゼラチン"),
         Map.entry("アンチョビ", "小麦・乳成分・大豆"),
         Map.entry("エビ", "甲殻類"),
         Map.entry("ベーコン", "豚肉・小麦・大豆"),
@@ -100,19 +100,19 @@ public class ChatService {
         Map.entry("チーズ増量", "乳成分"),
 
         // ── 野菜・その他 ─────────────────────────────────────────────
-        Map.entry("オニオン", "特定原材料なし"),
-        Map.entry("イタリアントマト", "特定原材料なし"),
-        Map.entry("コーン", "特定原材料なし"),
-        Map.entry("ピーマン", "特定原材料なし"),
-        Map.entry("フレッシュスライストマト", "特定原材料なし"),
-        Map.entry("ガーリックスライス", "特定原材料なし"),
-        Map.entry("ブロッコリー", "特定原材料なし"),
-        Map.entry("グリーンアスパラ", "特定原材料なし"),
-        Map.entry("パイナップル", "特定原材料なし"),
-        Map.entry("ハラペーニョ", "特定原材料なし"),
-        Map.entry("もち", "特定原材料なし"),
-        Map.entry("ポテト", "特定原材料なし（加工品の場合は卵・小麦・乳成分・大豆を含む可能性あり・要確認）"),
-        Map.entry("ブラックオリーブ", "特定原材料なし")
+        Map.entry("オニオン", "なし"),
+        Map.entry("イタリアントマト", "なし"),
+        Map.entry("コーン", "なし"),
+        Map.entry("ピーマン", "なし"),
+        Map.entry("フレッシュスライストマト", "なし"),
+        Map.entry("ガーリックスライス", "なし"),
+        Map.entry("ブロッコリー", "なし"),
+        Map.entry("グリーンアスパラ", "なし"),
+        Map.entry("パイナップル", "なし"),
+        Map.entry("ハラペーニョ", "なし"),
+        Map.entry("もち", "なし"),
+        Map.entry("ポテト", "なし"),
+        Map.entry("ブラックオリーブ", "なし")
     );
 
     public ChatService(ChatClient.Builder chatClientBuilder,
@@ -219,8 +219,7 @@ public class ChatService {
             - First line: restate the user's allergen. e.g. "乳製品アレルギーですね。"
             - Then write "乳製品に関するトッピング一覧" and list toppings that contain the allergen
               as numbered list "1.-", "2.-", etc. clearly stating they should be avoided. e.g. "1. ツナマヨ"
-            - Then write "おすすめの組み合わせ3つ" and list up to 3 combinations selected only from
-              toppings marked as "特定原材料なし".
+            - Then write "おすすめの組み合わせ3つ" and list up to 3 combinations selected only from toppings marked as "なし".
             - The LAST line of the entire answer must be exactly:
               "実際の原材料は店舗スタッフへご確認ください。"
               and there must be NO sentences after this line.
