@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ピザ屋のネット注文</title>
+    <title>カレー屋のネット注文</title>
    <link th:href="@{/css/bootstrap.css}" href="../../static/css/bootstrap.css" rel="stylesheet" />
     <link th:href="@{/css/curry.css}" href="../../static/css/curry.css" rel="stylesheet" />
     <!--[if lt IE 9]>
@@ -30,14 +30,18 @@
           "
         >
           <h3 class="text-center">ショッピングカート</h3>
-          <table class="table table-striped item-list-table">
+          <table class="table table-striped item-list-table" style="table-layout: auto;">
             <tbody>
               <tr>
                 <th>
                   <div class="text-center">商品名</div>
                 </th>
                 <th>
-                  <div class="text-center">サイズ、価格(税抜)、数量</div>
+                  <div class="text-center-clean">
+                  <div class="text-center">サイズ</div>
+                  <div class="text-center">価格(税抜)</div>
+                  <div class="text-center">数量</div>
+                  </div>
                 </th>
                 <th>
                   <div class="text-center">トッピング、価格(税込み)</div>
@@ -50,7 +54,7 @@
               <tr>
               	<th colspan="5">
               		<br>
-              		<h3 th:if="${cartNothing != null}" th:text="${cartNothing}"></h3>
+              		<h3 th:if="${cartNothing != null}" th:text="#{${cartNothing}}"></h3>
               	</th>
               </tr>
              
@@ -68,13 +72,20 @@
                   </div>
                 </td>
                 <td>
+                  <div class="text-center-clean">
+                  <div>
                   <span th:text="${cart.size}" class="price">&nbsp;Ｌ</span>
-                  
+                  </div>
+                  <div>
                   &nbsp;&nbsp;<span th:text="${#numbers.formatInteger(cart.itemPrice,1,'COMMA')}+'円'"></span>
+                  </div>
+                  <div>
                   &nbsp;&nbsp;<span th:text="${cart.quantity}+'個'"></span>
+                  </div>
+                  </div>
                 </td>
                 <td>
-                  <ul th:if="${toppingList==null}" th:each="topping:${cart.toppingList}">
+                  <ul th:each="topping:${cart.toppingList}">
                     <li th:if="${cart.size=='M'}" th:text="${topping.name}+${topping.priceM}+'円'" >ピーマン300円</li>
                     <li th:if="${cart.size=='L'}" th:text="${topping.name}+${topping.priceL}+'円'" >ピーマン300円</li>
                   </ul>
@@ -106,27 +117,24 @@
 	            <span th:text="${#numbers.formatInteger(session.totalPrice,1,'COMMA')}"></span>円 (税込み)</span>
 	          </div>
 	        </div>
-       </div>
+        </div>
       </div>
 
-      <div class="row">
-        <div class="col-xs-offset-5 col-xs-3">
-	        <div th:if="${cartNothing == null}">
-	          <div class="form-group">
-	            <form th:action="@{/toOrder}">
-	              <input
-	                class="form-control btn btn-warning btn-block"
-	                type="submit"
-	                value="注文に進む"
-	              />
-	            </form>
-	          </div>
-	       </div>
+      <div class="row text-center">
+        <div th:if="${cartNothing == null}">
+          <form th:action="@{/toOrder}">
+            <input
+              class="btn btn-warning btn-lg"
+              type="submit"
+              value="注文に進む"
+              style="min-width: 180px;"
+            />
+          </form>
         </div>
       </div>
     </div>
     <!-- end container -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
-    <script src="../static/js/bootstrap.min.js"></script>
+    <script src="/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
   </body>
 </html>

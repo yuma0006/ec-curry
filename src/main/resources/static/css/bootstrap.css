@@ -2242,6 +2242,8 @@ table th[class*="col-"] {
 .table-responsive {
   min-height: .01%;
   overflow-x: auto;
+  width: 100%;
+  margin: 0 auto;
 }
 @media screen and (max-width: 767px) {
   .table-responsive {
@@ -4389,7 +4391,7 @@ fieldset[disabled] .navbar-inverse .btn-link:focus {
   color: #337ab7;
   text-decoration: none;
   background-color: #fff;
-  border: 1px solid #ddd;
+  border-radius: 4px;
 }
 .pagination > li:first-child > a,
 .pagination > li:first-child > span {
@@ -6322,4 +6324,8 @@ button.close {
   .hidden-print {
     display: none !important;
   }
+}
+
+.normal-label {
+  font-weight: normal;
 }

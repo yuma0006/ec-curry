@@ -26,7 +26,60 @@ span#total-price {
 .item-list-table {
   table-layout: fixed;
 }
+.item-list-table tbody.table {
+  display: flex;
+  flex-wrap: wrap;
+}
+.item-list-table tbody.table tr {
+  flex: 0 0 20%;
+}
 
 th {
   text-align: center;
+}
+
+
+
+/* --- 画面幅が768px以下の時のレスポンシブ設定 --- */
+@media (max-width: 768px) {
+  /* テーブル全体の文字サイズを小さくする */
+  .item-list-table {
+    /* table-layout: auto;  */
+    /* スマホ時は固定幅を解除して内容に合わせる */
+    font-size: 12px;
+  }
+
+  /* セルの余白を削って横幅を稼ぐ */
+  .item-list-table th, 
+  .item-list-table td {
+    padding: 4px 4px !important;
+    word-break: break-all; /* 長い英数字が突き抜けないように改行させる */
+  }
+
+  /* 合計金額の文字サイズもスマホ向けに少し抑える */
+  span#total-price {
+    font-size: 20px;
+  }
+
+  /* 画像が大きすぎて他を圧迫しないように制限 */
+  .item-img-center {
+    max-width: 60px;
+    height: auto;
+  }
+}
+
+/* 親要素を横並びにする設定 */
+.text-center-clean {
+  display: flex;            /* 横並びにする */
+  justify-content: center;  /* 中央に寄せる */
+  align-items: center;      /* 上下の中央を揃える */
+  gap: 12px;               /* 項目間の最低限の隙間 */
+  width: 100%;             /* 横幅いっぱいに広げる */
+}
+
+/* 子要素（サイズ、価格、数量の各div）の幅を均等にする設定 */
+.text-center-clean > div {
+  flex: 1;                 /* すべての要素が同じ幅で広がるようにする */
+  text-align: center;      /* 文字を各ブロックの中央にする */
+  white-space: nowrap;     /* 狭い時に勝手に改行されないようにする */
 }

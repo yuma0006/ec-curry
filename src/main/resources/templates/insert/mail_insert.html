@@ -39,12 +39,12 @@
                     class="control-label"
                     style="color: red"
                     for="inputError"
-                    >住所を入力してください</label
+                    >メールアドレスを入力してください</label
                   >
                   <input
                     type="text"
                     name="mail"
-                    id="mail"
+                    id="inputEmail"
                     class="form-control"
                     placeholder="xxx@xxxで入力してください"
                   />
@@ -65,6 +65,6 @@
     </div>
     <!-- end container -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
-    <script src="../static/js/bootstrap.min.js"></script>
+    <script src="/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
   </body>
 </html>

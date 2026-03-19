@@ -125,7 +125,7 @@
           		</tr>
           		<tr th:each=" orderItem : ${orders.orderItemList}">
           			<th>
-          				<img th:src="@{/img_curry/} + ${orderItem.item.imagePath}" width="250" height="150"></img>
+          				<img th:src="@{/img_curry/} + ${orderItem.item.imagePath}" style="max-width: 100%; height: auto;"></img>
           			</th>
           			<th th:text="${orderItem.item.name}"></th>
           			<th>
@@ -158,6 +158,6 @@
     <!-- end container -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
 	<script type="text/javascript" src="js/item_deail.js"></script>
-    <script src="../static/js/bootstrap.min.js"></script>
+    <script src="/js/bootstrap.min.js" th:src="@{/js/bootstrap.min.js}"></script>
   </body>
 </html>
