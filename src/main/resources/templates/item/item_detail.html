@@ -326,12 +326,14 @@
     })
     .then(res => {
       // ログインページにリダイレクトされた場合
-      if (res.redirected || res.status === 401 || res.status === 403) {
-        throw new Error('unauthorized');
+      if (res.status === 401 || res.status === 403) {
+          throw new Error('unauthorized');  // 本当に認証エラーのときだけ
       }
-      // サーバーエラーの場合
+      if (res.redirected) {
+          throw new Error('unauthorized');  // リダイレクト（ログインページへ）のときだけ
+      }
       if (!res.ok) {
-        throw new Error('server_error');
+          throw new Error('server_error');  // 411・500・その他エラー
       }
       return res.json();
     })
@@ -345,7 +347,7 @@
     })
     .catch((err) => {
       removeLastAiMessage();
-      // ✅ 追加：エラー原因によってメッセージを出し分け
+      // エラー原因によってメッセージを出し分け
       if (err.message === 'unauthorized') {
         appendMessage('ai', 'チャットを使うにはログインが必要です。');
       } else if (err.message === 'server_error') {
