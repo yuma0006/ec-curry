@@ -247,7 +247,7 @@
   </form>
 
   <!-- チャットウィジェット -->
-  <sec:authorize access="isAuthenticated()"></sec:authorize>
+  <sec:authorize access="isAuthenticated()">
   <div id="chat-widget">
     <button id="chat-toggle-btn" onclick="toggleChat()">
       🍛 アレルギーについてAIに質問する ▲
@@ -271,7 +271,6 @@
     </div>
   </div>
   </sec:authorize>
-
 </div>
 <!-- end container -->
 
@@ -351,7 +350,7 @@
       removeLastAiMessage();
       // エラー原因によってメッセージを出し分け
       if (err.message === 'unauthorized') {
-        appendMessage('ai', 'チャットを使うにはログインが必要です。');
+        appendMessage('ai', '大変申し訳ございません。チャットを使うにはログインが必要です。');
       } else if (err.message === 'server_error') {
         appendMessage('ai', 'サーバーエラーが発生しました。しばらくしてからお試しください。');
       } else {

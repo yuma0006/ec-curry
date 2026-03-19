@@ -111,7 +111,7 @@ public class ChatService {
         Map.entry("パイナップル", "特定原材料なし"),
         Map.entry("ハラペーニョ", "特定原材料なし"),
         Map.entry("もち", "特定原材料なし"),
-        Map.entry("ポテト", "卵（加工品の場合は小麦・乳成分・大豆を含む可能性あり）"),
+        Map.entry("ポテト", "特定原材料なし（加工品の場合は卵・小麦・乳成分・大豆を含む可能性あり・要確認）"),
         Map.entry("ブラックオリーブ", "特定原材料なし")
     );
 
@@ -216,9 +216,9 @@ public class ChatService {
 
         String allergyPart = """
             [Rules for allergen-related answers]
-            - First line: restate the user's allergen. e.g. "乳製品アレルギーです。"
+            - First line: restate the user's allergen. e.g. "乳製品アレルギーですね。"
             - Then write "乳製品に関するトッピング一覧" and list toppings that contain the allergen
-              as numbered list "1.-", "2.-", etc. clearly stating they should be avoided.
+              as numbered list "1.-", "2.-", etc. clearly stating they should be avoided. e.g. "1. ツナマヨ"
             - Then write "おすすめの組み合わせ3つ" and list up to 3 combinations selected only from
               toppings marked as "特定原材料なし".
             - The LAST line of the entire answer must be exactly:

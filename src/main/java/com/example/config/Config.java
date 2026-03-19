@@ -42,7 +42,10 @@ public class Config {
                 .requestMatchers("/mailsend").permitAll()
                 .requestMatchers("/passCheck").permitAll()
                 .requestMatchers("/check").permitAll()
-                .requestMatchers("/api/chat/**").permitAll() // ログイン必須
+                .requestMatchers("/showCart").permitAll()
+                .requestMatchers("/detail").permitAll()
+                .requestMatchers("/inCart").permitAll()
+                .requestMatchers("/api/chat/**").authenticated() // ログイン必須
                 .anyRequest().authenticated()).formLogin(login -> login
                         .loginPage("/toLogin")
                         .loginProcessingUrl("/login")
