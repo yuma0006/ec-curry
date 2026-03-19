@@ -174,10 +174,39 @@ public class OrderControler {
 
 
 
-		order.setDeliveryTime(deliveryTimestamp);
-		
-		// ① セッションから必要な情報をあらかじめ取り出す
-        User user = (User) session.getAttribute("user");
+
+		try {
+            // 在庫チェックを含む注文処理を実行
+            service.order(order);
+        } catch (RuntimeException e) {
+            // Serviceで投げられた在庫切れ例外をキャッチ
+            log.warn("注文エラー: 在庫不足エラー発生");
+
+            // --- ここから追加：在庫不足の商品を特定してカートから削除 ---
+            // セッションから現在のカートリストを取得（CartItemのリストとして取得）
+			@SuppressWarnings("unchecked")
+            List<com.example.domain.CartItem> cartList = (List<com.example.domain.CartItem>) session.getAttribute("cartItemList");
+            
+            if (cartList != null) {
+                String errorMsg = e.getMessage(); // 例外メッセージ（トッピング名入り）
+
+                // リストから「エラーメッセージに含まれるトッピング名」を持つ商品を削除
+                cartList.removeIf(item -> 
+                    item.getToppingList() != null && item.getToppingList().stream()
+                        .anyMatch(t -> errorMsg.contains(t.getName()))
+                );
+            }
+            
+
+            // 例外メッセージ（トッピング名入り）をモデルにセット
+            model.addAttribute("stockError", e.getMessage());
+            // 注文確認画面へ戻る
+            return "/order/order_confirm";
+        }
+
+		// セッションからuser情報を取得し完了メールを送信
+		User user = (User) session.getAttribute("user");
+
         @SuppressWarnings("unchecked")
         List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
 
