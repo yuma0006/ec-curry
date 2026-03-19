@@ -1,11 +1,15 @@
 package com.example.service;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailSender;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.stereotype.Service;
@@ -23,16 +27,19 @@ import com.example.repository.OrderToppingRepository;
 import com.example.repository.ToppingRepository;
 
 
+import jakarta.servlet.http.HttpSession;
+import java.text.SimpleDateFormat;
+
 
 /**
  * orderに関わる内容を行う
- * 
  * @author naramasato
  *
  */
 @Service
 @Transactional
 public class OrderService {
+
 
 	/** ログ出力用Logger */
 	private static final Logger log = LoggerFactory.getLogger(OrderService.class);
@@ -186,4 +193,5 @@ public class OrderService {
 		this.sender.send(msg);
 		log.info("注文完了メール送信: email={}", email);
 	}
+
 }
