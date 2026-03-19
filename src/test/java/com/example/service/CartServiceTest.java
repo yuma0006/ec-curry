@@ -276,4 +276,90 @@ class CartServiceTest {
     cartItem.setToppingList(toppings);
     return cartItem;
   }
+
+  @Nested
+  @DisplayName("追加のテスト")
+  class AdditionalTests {
+
+    @Test
+    @DisplayName("setupForm: 新規インスタンスのフィールドが初期値であることを確認")
+    void setupForm_checkDefaults() {
+      ItemCartInForm form = cartService.setupForm();
+      assertNull(form.getSize());
+      assertNull(form.getPriceM());
+    }
+
+    @Test
+    @DisplayName("getPriceSize: サイズが小文字 'm' の場合はLサイズ扱いになる（現状の仕様確認）")
+    void getPriceSize_lowerCaseM() {
+      ItemCartInForm form = new ItemCartInForm();
+      form.setSize("m");
+      form.setPriceM(100);
+      form.setPriceL(200);
+      assertEquals(200, cartService.getPriceSize(form));
+    }
+
+    @Test
+    @DisplayName("getToppingIndex: toppingIndexが空リストのとき、空リストが返される")
+    void getToppingIndex_emptyIndexList() {
+      List<Topping> result = cartService.getToppingIndex(new LinkedList<>(), new LinkedList<>());
+      assertTrue(result.isEmpty());
+    }
+
+    @Test
+    @DisplayName("getToppingIndex: インデックスの順番通りにトッピングが格納されること")
+    void getToppingIndex_preserveOrder() {
+      List<Topping> toppingList = createSampleToppingList();
+      List<Topping> result = cartService.getToppingIndex(toppingList, List.of("1", "0"));
+      assertEquals(toppingList.get(1), result.get(0));
+      assertEquals(toppingList.get(0), result.get(1));
+    }
+
+    @Test
+    @DisplayName("getToppingIndex: 重複したインデックスが指定された場合、同じトッピングが複数格納される")
+    void getToppingIndex_duplicateIndices() {
+      List<Topping> toppingList = createSampleToppingList();
+      List<Topping> result = cartService.getToppingIndex(toppingList, List.of("0", "0"));
+      assertEquals(2, result.size());
+      assertEquals(toppingList.get(0), result.get(0));
+      assertEquals(toppingList.get(0), result.get(1));
+    }
+
+    @Test
+    @DisplayName("calcTotal: 0円の商品が含まれる場合")
+    void calcTotal_withZeroPriceItem() {
+      CartItem freeItem = createSampleCartItem("M", 0, 1, new LinkedList<>());
+      CartItem paidItem = createSampleCartItem("M", 1000, 1, new LinkedList<>());
+      assertEquals(1000, cartService.calcTotal(List.of(freeItem, paidItem)));
+    }
+
+    @Test
+    @DisplayName("calcTotal: 大量の数量が含まれる場合")
+    void calcTotal_largeQuantity() {
+      CartItem item = createSampleCartItem("M", 1000, 100, new LinkedList<>());
+      assertEquals(100000, cartService.calcTotal(List.of(item)));
+    }
+
+    @Test
+    @DisplayName("getPriceSize: サイズがnullの場合、NullPointerExceptionが発生することを仕様として確認")
+    void getPriceSize_nullSize() {
+      ItemCartInForm form = new ItemCartInForm();
+      form.setSize(null);
+      assertThrows(NullPointerException.class, () -> cartService.getPriceSize(form));
+    }
+
+    @Test
+    @DisplayName("getToppingIndex: 存在しないインデックスが指定された場合、IndexOutOfBoundsExceptionが発生する")
+    void getToppingIndex_outOfBounds() {
+      List<Topping> toppingList = createSampleToppingList();
+      assertThrows(IndexOutOfBoundsException.class, () -> cartService.getToppingIndex(toppingList, List.of("99")));
+    }
+
+    @Test
+    @DisplayName("getToppingIndex: 数値以外のインデックスが指定された場合、NumberFormatExceptionが発生する")
+    void getToppingIndex_nonNumeric() {
+      List<Topping> toppingList = createSampleToppingList();
+      assertThrows(NumberFormatException.class, () -> cartService.getToppingIndex(toppingList, List.of("abc")));
+    }
+  }
 }

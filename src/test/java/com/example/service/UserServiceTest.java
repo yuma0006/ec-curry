@@ -22,7 +22,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.example.domain.User;
 import com.example.repository.UserRepository;
-import jakarta.servlet.http.HttpSession;
 
 
 
@@ -212,6 +211,65 @@ public class UserServiceTest {
         String result = userService.checkpass("1234", null);
 
         assertEquals("NO", result);
+    }
 
-}
+    @Test
+    @DisplayName("ログイン失敗：メールアドレスがnullの場合")
+    void login_Fail_NullEmail() {
+        User result = userService.login("password", null);
+        assertNull(result);
+    }
+
+    @Test
+    @DisplayName("ログイン失敗：パスワードがnullの場合")
+    void login_Fail_NullPassword() {
+        User result = userService.login(null, "test@example.com");
+        assertNull(result);
+    }
+
+    @Test
+    @DisplayName("パスワードチェック：入力値が空文字の場合 NO を返すこと")
+    void checkpass_EmptyInput() {
+        String result = userService.checkpass("", "1234");
+        assertEquals("NO", result);
+    }
+
+    @Test
+    @DisplayName("パスワードチェック：両方の引数が空文字の場合 OK を返すこと（仕様に依存）")
+    void checkpass_BothEmpty() {
+        String result = userService.checkpass("", "");
+        assertEquals("OK", result);
+    }
+
+    @Test
+    @DisplayName("ランダムパスワード生成：複数回実行して異なる値が生成されること（確率的）")
+    void randomPass_DifferentValues() {
+        String pass1 = userService.randomPass();
+        String pass2 = userService.randomPass();
+        // 10000分の1で重複する可能性はあるが、基本的には異なるはず
+        // 重複してもテストが落ちないように緩い検証にするか、ループを回す
+        boolean different = false;
+        for(int i=0; i<10; i++) {
+            if(!userService.randomPass().equals(pass1)) {
+                different = true;
+                break;
+            }
+        }
+        assertTrue(different);
+    }
+
+    @Test
+    @DisplayName("メール送信：送信内容の検証")
+    void sendMail_VerifyMessage() {
+        String email = "test@example.com";
+        String checkPass = "9999";
+        userService.sendMail(email, checkPass);
+
+        org.mockito.ArgumentCaptor<SimpleMailMessage> messageCaptor = org.mockito.ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender).send(messageCaptor.capture());
+        
+        SimpleMailMessage sentMessage = messageCaptor.getValue();
+        assertEquals(email, sentMessage.getTo()[0]);
+        assertTrue(sentMessage.getText().contains(checkPass));
+    }
 }
