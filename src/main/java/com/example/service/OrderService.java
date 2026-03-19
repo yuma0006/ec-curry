@@ -20,6 +20,7 @@ import com.example.domain.User;
 import com.example.repository.OrderItemRepository;
 import com.example.repository.OrderRepository;
 import com.example.repository.OrderToppingRepository;
+import com.example.repository.ToppingRepository;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -44,6 +45,9 @@ public class OrderService {
 
 	@Autowired
 	private OrderToppingRepository orderToppingRepository;
+
+    @Autowired
+    private ToppingRepository toppingRepository;
 
 	@Autowired
 	private HttpSession session;
@@ -77,13 +81,29 @@ public class OrderService {
 	 * @param order
 	 */
 	public void order(Order order) {
-		order.setStatus(paymentMethodJudge(order));
-		order.setUserId(getUserId());
+		@SuppressWarnings("unchecked")
+    List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
 
-		log.info("注文処理開始: userId={}, paymentMethod={}", order.getUserId(), order.getPaymentMethod());
+    // 全商品の全トッピングを最新のDB在庫と比較する
+    for (CartItem item : cartItemList) {
+        for (Topping topping : item.getToppingList()) {
+            // DBに最新の在庫数を聞きに行く
+            Topping latest = toppingRepository.findById(topping.getId());
 
-		Integer orderId = orderRepository.insert(order);
-		insertOrderItem(orderId);
+            // もし「注文したい数」が「今の在庫」を超えていたらエラーを投げる
+            if (latest.getStockAmount() < item.getQuantity()) {
+                // ここで投げたメッセージが画面に表示されます
+                throw new RuntimeException("申し訳ございません。ご選択いただいたトッピング [" 
+                                            + latest.getName() + "] が在庫切れのため、注文を完了できませんでした。");
+            }
+        }
+    }
+
+    // --- ここから下は在庫OKの場合のみ実行される ---
+    order.setStatus(paymentMethodJudge(order));
+    order.setUserId(getUserId());
+    Integer orderId = orderRepository.insert(order);
+    insertOrderItem(orderId);
 
 		log.info("注文処理完了: orderId={}, userId={}", orderId, order.getUserId());
 
@@ -134,7 +154,7 @@ public class OrderService {
 			log.debug("注文商品登録: orderId={}, itemId={}, quantity={}",
 					orderId, cartItem.getItemId(), cartItem.getQuantity());
 
-			InsertOrdertopping(orderItemid, cartItem.getToppingList());
+			InsertOrdertopping(orderItemid, cartItem.getToppingList(), cartItem.getQuantity());
 		}
 	}
 
@@ -144,17 +164,25 @@ public class OrderService {
 	 * @param orderItemId 注文商品の主キー
 	 * @param toppingList 注文商品が持っているtoppingList
 	 */
-	private void InsertOrdertopping(Integer orderItemId, List<Topping> toppingList) {
+	private void InsertOrdertopping(Integer orderItemId, List<Topping> toppingList, Integer quantity) {
 
-		log.debug("注文トッピング登録開始: orderItemId={}, toppingCount={}",
-				orderItemId, toppingList.size());
+        log.debug("注文トッピング登録開始: orderItemId={}, toppingCount={}, quantity={}",
+                orderItemId, toppingList.size(), quantity);
 
 		for (Topping topping : toppingList) {
-			OrderTopping orderTopping = new OrderTopping();
-			orderTopping.setOrderItemId(orderItemId);
-			orderTopping.setToppingId(topping.getId());
-			orderToppingRepository.insert(orderTopping);
-		}
+            // 1. 注文トッピングテーブルへの登録
+            OrderTopping orderTopping = new OrderTopping();
+            orderTopping.setOrderItemId(orderItemId);
+            orderTopping.setToppingId(topping.getId());
+            orderToppingRepository.insert(orderTopping);
+
+            // 【修正箇所②】Repository側のdecrementStock(Integer, Integer)に合わせ、
+            // 引数に「トッピングID」と「減らす個数(quantity)」の2つを渡すように修正
+            // これにより、商品が9個あれば在庫も一気に9個減ります
+            toppingRepository.decrementStock(topping.getId(), quantity);
+
+            log.debug("在庫減算実行: toppingId={}, quantity={}", topping.getId(), quantity);
+        }
 	}
 
 	/**

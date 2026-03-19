@@ -142,7 +142,18 @@ public class OrderControler {
 		order.setDestinationZipcode(form.getDestinationZipcode().replace("-", ""));
 
 		order.setDeliveryTime(form.getTimestamp());
-		service.order(order);
+
+		try {
+            // 在庫チェックを含む注文処理を実行
+            service.order(order);
+        } catch (RuntimeException e) {
+            // Serviceで投げられた在庫切れ例外をキャッチ
+            log.warn("注文エラー: 在庫不足エラー発生");
+            // 例外メッセージ（トッピング名入り）をモデルにセット
+            model.addAttribute("stockError", e.getMessage());
+            // 注文確認画面へ戻る
+            return "/order/order_confirm";
+        }
 
 		// セッションからuser情報を取得し完了メールを送信
 		User user = (User) session.getAttribute("user");
