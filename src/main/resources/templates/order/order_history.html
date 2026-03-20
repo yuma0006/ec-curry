@@ -101,8 +101,8 @@
                   <span th:text="${orderItem.size}"></span><br>
                   <label>個数：</label>
                   <span th:text="${orderItem.quantity}"></span>個<br>
-                  <label>小計：</label>
-                  <span th:text="${#numbers.formatInteger(orderItem.subTotal,1,'COMMA')}"></span>円<br>
+                  <label>小計(税抜き)：</label>
+                  <span th:text="${#numbers.formatInteger(orderItem.subTotalBeforeTax,1,'COMMA')}"></span>円<br>
                 </th>
                
                 
