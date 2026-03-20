@@ -82,6 +82,7 @@ public class OrderControler {
 	 */
 	@RequestMapping("/order")
 	public String orderCompletion(@Validated OrderForm form, BindingResult result, Model model) {
+		User user = (User) session.getAttribute("user");
 		// 昨日の日付を取得し配達日と比較
 		Date now = new Date();
 		Calendar calYesterday = Calendar.getInstance();
@@ -168,16 +169,17 @@ public class OrderControler {
 
 		Order order = new Order();
 		BeanUtils.copyProperties(form, order);
+		order.setDeliveryTime(deliveryTimestamp);
 
 		// 郵便番号のハイフンを消してドメインにセット
 		order.setDestinationZipcode(form.getDestinationZipcode().replace("-", ""));
-
+   Integer orderId = service.order(order,user.getId());
 
 
 
 		try {
             // 在庫チェックを含む注文処理を実行
-            service.order(order);
+         
         } catch (RuntimeException e) {
             // Serviceで投げられた在庫切れ例外をキャッチ
             log.warn("注文エラー: 在庫不足エラー発生");
@@ -204,19 +206,10 @@ public class OrderControler {
             return "/order/order_confirm";
         }
 
-		// セッションからuser情報を取得し完了メールを送信
-		User user = (User) session.getAttribute("user");
-
-        @SuppressWarnings("unchecked")
-        List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
-
-        // ② 引数を増やして呼び出す（パズルのピースを合わせる）
-        service.order(order, user.getId(), cartItemList);
 
         // ③ メール送信も新しいルール (Order, String) で呼び出す
-        service.sendMail(order, user.getEmail(), cartItemList);
+        service.sendMail(user.getEmail(),orderId);
 
-	    	session.removeAttribute("cartItemList");
 
 
 		    return "redirect:/orderCompletion";

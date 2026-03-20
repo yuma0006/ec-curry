@@ -2,9 +2,11 @@ package com.example.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -179,5 +181,30 @@ public class OrderItemRepositoryTest {
 
         Integer resultId = orderItemRepository.order(orderItem);
         assertNotNull(resultId);
+    }
+
+    @Test
+    @DisplayName("正常系: 注文IDに紐づく全ての注文明細を取得できる")
+    void findByOrderId_Success() {
+        // setUpで1つ入れているので、更に追加する
+        OrderItem item = new OrderItem();
+        item.setItemId(508);
+        item.setOrderId(1);
+        item.setQuantity(1);
+        item.setSize("M");
+        orderItemRepository.order(item);
+
+        List<OrderItem> result = orderItemRepository.findByOrderId(1);
+
+        // setUpで1件、ここで1件の計2件
+        assertEquals(2, result.size());
+        assertEquals(1, result.get(0).getOrderId());
+    }
+
+    @Test
+    @DisplayName("正常系: 存在しない注文IDの場合は空リストを返す")
+    void findByOrderId_Empty() {
+        List<OrderItem> result = orderItemRepository.findByOrderId(999);
+        assertTrue(result.isEmpty());
     }
 }

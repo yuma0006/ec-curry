@@ -2,6 +2,7 @@ package com.example.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.LinkedList;
 
@@ -10,11 +11,18 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import static org.mockito.Mockito.*;
 
+import com.example.domain.Cart;
 import com.example.domain.CartItem;
+import com.example.domain.CartTopping;
 import com.example.domain.Topping;
 import com.example.form.ItemCartInForm;
+import com.example.repository.CartItemRepository;
+import com.example.repository.CartRepository;
+import com.example.repository.CartToppingRepository;
 
 /**
  * {@link CartService} の単体テストクラス。
@@ -39,6 +47,15 @@ import com.example.form.ItemCartInForm;
  */
 @ExtendWith(MockitoExtension.class)
 class CartServiceTest {
+
+  @Mock
+  private CartRepository cartRepository;
+
+  @Mock
+  private CartItemRepository cartItemRepository;
+
+  @Mock
+  private CartToppingRepository cartToppingRepository;
 
   /**
    * テスト対象の {@link CartService}。
@@ -349,6 +366,18 @@ class CartServiceTest {
     }
 
     @Test
+    @DisplayName("getOrCreateCart(userId): 1引数バージョンが正しく動作すること")
+    void getOrCreateCart_UserIdOnly() {
+        Cart cart = new Cart();
+        when(cartRepository.findByUserId(1)).thenReturn(cart);
+        
+        Cart result = cartService.getOrCreateCart(1);
+        
+        assertEquals(cart, result);
+        verify(cartRepository).findByUserId(1);
+    }
+
+    @Test
     @DisplayName("getToppingIndex: 存在しないインデックスが指定された場合、IndexOutOfBoundsExceptionが発生する")
     void getToppingIndex_outOfBounds() {
       List<Topping> toppingList = createSampleToppingList();
@@ -360,6 +389,178 @@ class CartServiceTest {
     void getToppingIndex_nonNumeric() {
       List<Topping> toppingList = createSampleToppingList();
       assertThrows(NumberFormatException.class, () -> cartService.getToppingIndex(toppingList, List.of("abc")));
+    }
+    @Test
+    @DisplayName("getOrCreateCart: ユーザーIDがnullでセッションIDが指定された場合、セッションIDで検索されること")
+    void getOrCreateCart_withSessionId() {
+        Cart cart = new Cart();
+        when(cartRepository.findBySessionId("session-123")).thenReturn(cart);
+        
+        Cart result = cartService.getOrCreateCart(null, "session-123");
+        
+        assertEquals(cart, result);
+        verify(cartRepository).findBySessionId("session-123");
+    }
+
+    @Test
+    @DisplayName("getOrCreateCart: カートが存在しない場合、新規作成して保存されること(セッションIDあり)")
+    void getOrCreateCart_createNewWithSessionId() {
+        when(cartRepository.findBySessionId("session-456")).thenReturn(null);
+        when(cartRepository.save(any(Cart.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        
+        Cart result = cartService.getOrCreateCart(null, "session-456");
+        
+        assertNotNull(result);
+        assertEquals("session-456", result.getSessionId());
+        assertNull(result.getUserId());
+        verify(cartRepository).save(any(Cart.class));
+    }
+
+    @Test
+    @DisplayName("addItemToCart: トッピングリストがある場合に正しく保存されること")
+    void addItemToCart_WithToppings() {
+        Cart cart = new Cart();
+        cart.setId(10);
+        CartItem item = new CartItem();
+        item.setId(20);
+        Topping t1 = new Topping();
+        t1.setId(100);
+        Topping t2 = new Topping();
+        t2.setId(101);
+        item.setToppingList(List.of(t1, t2));
+        
+        cartService.addItemToCart(cart, item);
+        
+        assertEquals(10, item.getCartId());
+        verify(cartItemRepository).save(item);
+        verify(cartToppingRepository, times(2)).save(any(CartTopping.class));
+    }
+
+    @Test
+    @DisplayName("addItemToCart: トッピングリストがnullの場合でも商品が保存されること")
+    void addItemToCart_NoTopping() {
+        Cart cart = new Cart();
+        cart.setId(10);
+        CartItem item = new CartItem();
+        item.setId(20);
+        item.setToppingList(null);
+        
+        cartService.addItemToCart(cart, item);
+        
+        assertEquals(10, item.getCartId());
+        verify(cartItemRepository).save(item);
+        verify(cartToppingRepository, never()).save(any(CartTopping.class));
+    }
+    
+    @Test
+    @DisplayName("addItemToCart: トッピングリストが空の場合でも商品が保存されること")
+    void addItemToCart_EmptyTopping() {
+        Cart cart = new Cart();
+        cart.setId(10);
+        CartItem item = new CartItem();
+        item.setId(20);
+        item.setToppingList(new ArrayList<>());
+        
+        cartService.addItemToCart(cart, item);
+        
+        assertEquals(10, item.getCartId());
+        verify(cartItemRepository).save(item);
+        verify(cartToppingRepository, never()).save(any(CartTopping.class));
+    }
+
+    @Test
+    @DisplayName("findItemsByCartId: 商品と関連するトッピングが取得されること")
+    void findItemsByCartId_Success() {
+        CartItem item = new CartItem();
+        item.setId(1);
+        when(cartItemRepository.findByCartId(10)).thenReturn(List.of(item));
+        
+        CartTopping ct = new CartTopping();
+        Topping topping = new Topping();
+        topping.setName("コーン");
+        ct.setTopping(topping);
+        when(cartToppingRepository.findByCartItemId(1)).thenReturn(List.of(ct));
+        
+        List<CartItem> result = cartService.findItemsByCartId(10);
+        
+        assertEquals(1, result.size());
+        assertEquals(1, result.get(0).getToppingList().size());
+        assertEquals("コーン", result.get(0).getToppingList().get(0).getName());
+    }
+
+    @Test
+    @DisplayName("deleteItem: 商品が削除されること")
+    void deleteItem_Success() {
+        cartService.deleteItem(1);
+        verify(cartItemRepository).deleteById(1);
+    }
+
+    @Test
+    @DisplayName("mergeCart: 引数がnullの場合は何もしない")
+    void mergeCart_NullArgs() {
+        cartService.mergeCart(null, 10);
+        verify(cartRepository, never()).findBySessionId(any());
+        
+        cartService.mergeCart("session", null);
+        verify(cartRepository, never()).findBySessionId(any());
+    }
+
+    @Test
+    @DisplayName("mergeCart: ゲストカートが存在しない場合は何もしない")
+    void mergeCart_NoGuestCart() {
+        when(cartRepository.findBySessionId("ghost")).thenReturn(null);
+        cartService.mergeCart("ghost", 10);
+        verify(cartRepository, never()).findByUserId(any());
+    }
+
+    @Test
+    @DisplayName("mergeCart: ユーザーカートが存在しない場合、ゲストカートをユーザーに紐付ける")
+    void mergeCart_NoUserCart() {
+        Cart guestCart = new Cart();
+        guestCart.setId(1);
+        when(cartRepository.findBySessionId("guest")).thenReturn(guestCart);
+        when(cartRepository.findByUserId(10)).thenReturn(null);
+        
+        cartService.mergeCart("guest", 10);
+        
+        assertEquals(10, guestCart.getUserId());
+        verify(cartRepository).save(guestCart);
+    }
+    
+    @Test
+    @DisplayName("mergeCart: ゲストカートとユーザーカート両方がある場合、アイテムを移動する")
+    void mergeCart_BothExist() {
+        Cart guestCart = new Cart();
+        guestCart.setId(1);
+        Cart userCart = new Cart();
+        userCart.setId(2);
+        
+        when(cartRepository.findBySessionId("guest")).thenReturn(guestCart);
+        when(cartRepository.findByUserId(10)).thenReturn(userCart);
+        
+        CartItem item = new CartItem();
+        item.setCartId(1);
+        when(cartItemRepository.findByCartId(1)).thenReturn(List.of(item));
+        
+        cartService.mergeCart("guest", 10);
+        
+        assertEquals(2, item.getCartId());
+        verify(cartItemRepository).save(item);
+        verify(cartRepository).deleteById(1);
+    }
+
+    @Test
+    @DisplayName("clearCart: カート内全アイテムとトッピング、カート本体が削除されること")
+    void clearCart_Success() {
+        CartItem item = new CartItem();
+        item.setId(100);
+        when(cartItemRepository.findByCartId(10)).thenReturn(List.of(item));
+        
+        cartService.clearCart(10);
+        
+        verify(cartToppingRepository).deleteByCartItemId(100);
+        verify(cartItemRepository).deleteById(100);
+        verify(cartRepository).deleteById(10);
     }
   }
 }

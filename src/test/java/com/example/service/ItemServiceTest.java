@@ -274,4 +274,24 @@ public class ItemServiceTest {
         List<Item> result = itemService.findByName("存在しない");
         assertNull(result);
     }
+
+    @Test
+    @DisplayName("商品名検索のテスト（スペースのみの場合、RepositoryのfindByNameが呼ばれること）")
+    void testFindByName_SpaceOnly() {
+        when(itemRepository.findByName(" ")).thenReturn(new ArrayList<>());
+        List<Item> result = itemService.findByName(" ");
+        assertTrue(result.isEmpty());
+        verify(itemRepository).findByName(" ");
+    }
+
+    @Test
+    @DisplayName("ページング処理のテスト（開始位置がリストサイズを超える場合）")
+    void testShowListPaging_OutOfBounds() {
+        List<Item> itemList = Arrays.asList(item1, item2);
+        // 1ページ3件の場合、2ページ目はインデックス3から。要素数2なので範囲外。
+        Page<Item> resultPage = itemService.showListPaging(2, 3, itemList);
+        
+        assertTrue(resultPage.getContent().isEmpty());
+        assertEquals(2, resultPage.getTotalElements());
+    }
 }

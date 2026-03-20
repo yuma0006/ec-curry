@@ -124,4 +124,47 @@ class ToppingRepositoryTest {
         long uniqueCount = toppingList.stream().map(Topping::getId).distinct().count();
         assertEquals(toppingList.size(), uniqueCount);
     }
+
+    @Test
+    @DisplayName("正常系: 在庫を減算できる")
+    void decrementStock_Success() {
+        // オニオン(ID:1) の初期在庫を確認（初期値が不明なため、まずは取得）
+        Topping before = toppingRepository.findById(1);
+        int initialStock = before.getStockAmount();
+        
+        toppingRepository.decrementStock(1, 5);
+        
+        Topping after = toppingRepository.findById(1);
+        assertEquals(initialStock - 5, after.getStockAmount());
+    }
+
+    @Test
+    @DisplayName("正常系: 在庫不足の場合は減算されない")
+    void decrementStock_InsufficientStock() {
+        Topping before = toppingRepository.findById(1);
+        int initialStock = before.getStockAmount();
+        
+        // 在庫以上の数を減らそうとする
+        toppingRepository.decrementStock(1, initialStock + 1);
+        
+        Topping after = toppingRepository.findById(1);
+        assertEquals(initialStock, after.getStockAmount());
+    }
+
+    @Test
+    @DisplayName("正常系: IDでトッピングを検索できる")
+    void findById_Success() {
+        Topping topping = toppingRepository.findById(1);
+        assertNotNull(topping);
+        assertEquals(1, topping.getId());
+        assertEquals("オニオン", topping.getName());
+    }
+
+    @Test
+    @DisplayName("異常系: 存在しないIDの場合は例外が発生する")
+    void findById_NotFound() {
+        assertThrows(org.springframework.dao.EmptyResultDataAccessException.class, () -> {
+            toppingRepository.findById(999);
+        });
+    }
 }
