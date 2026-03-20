@@ -1,11 +1,15 @@
 package com.example.service;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailSender;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.stereotype.Service;
@@ -20,16 +24,23 @@ import com.example.domain.Topping;
 import com.example.repository.OrderItemRepository;
 import com.example.repository.OrderRepository;
 import com.example.repository.OrderToppingRepository;
+import com.example.repository.ToppingRepository;
+
+
+
+import jakarta.servlet.http.HttpSession;
+import java.text.SimpleDateFormat;
+
 
 /**
  * orderに関わる内容を行う
- * 
  * @author naramasato
  *
  */
 @Service
 @Transactional
 public class OrderService {
+
 
 	/** ログ出力用Logger */
 	private static final Logger log = LoggerFactory.getLogger(OrderService.class);
@@ -42,6 +53,9 @@ public class OrderService {
 
 	@Autowired
 	private OrderToppingRepository orderToppingRepository;
+
+    @Autowired
+    private ToppingRepository toppingRepository;
 
 	@Autowired
 	private MailSender sender;
@@ -74,6 +88,7 @@ public class OrderService {
 	 * 
 	 * @param order
 	 */
+
 	public void order(Order order, Integer userId, List<CartItem> cartItemList) {
 		order.setStatus(paymentMethodJudge(order));
 		order.setUserId(userId);
@@ -89,7 +104,7 @@ public class OrderService {
 
 		log.info("注文処理完了: orderId={}, userId={}", orderId, order.getUserId());
 
-	}
+
 
 	/**
 	 * statusを判別するメゾット
@@ -122,7 +137,7 @@ public class OrderService {
 			log.debug("注文商品登録: orderId={}, itemId={}, quantity={}",
 					orderId, cartItem.getItemId(), cartItem.getQuantity());
 
-			InsertOrdertopping(orderItemid, cartItem.getToppingList());
+			InsertOrdertopping(orderItemid, cartItem.getToppingList(), cartItem.getQuantity());
 		}
 	}
 
@@ -132,17 +147,25 @@ public class OrderService {
 	 * @param orderItemId 注文商品の主キー
 	 * @param toppingList 注文商品が持っているtoppingList
 	 */
-	private void InsertOrdertopping(Integer orderItemId, List<Topping> toppingList) {
+	private void InsertOrdertopping(Integer orderItemId, List<Topping> toppingList, Integer quantity) {
 
-		log.debug("注文トッピング登録開始: orderItemId={}, toppingCount={}",
-				orderItemId, toppingList.size());
+        log.debug("注文トッピング登録開始: orderItemId={}, toppingCount={}, quantity={}",
+                orderItemId, toppingList.size(), quantity);
 
 		for (Topping topping : toppingList) {
-			OrderTopping orderTopping = new OrderTopping();
-			orderTopping.setOrderItemId(orderItemId);
-			orderTopping.setToppingId(topping.getId());
-			orderToppingRepository.insert(orderTopping);
-		}
+            // 1. 注文トッピングテーブルへの登録
+            OrderTopping orderTopping = new OrderTopping();
+            orderTopping.setOrderItemId(orderItemId);
+            orderTopping.setToppingId(topping.getId());
+            orderToppingRepository.insert(orderTopping);
+
+            // 【修正箇所②】Repository側のdecrementStock(Integer, Integer)に合わせ、
+            // 引数に「トッピングID」と「減らす個数(quantity)」の2つを渡すように修正
+            // これにより、商品が9個あれば在庫も一気に9個減ります
+            toppingRepository.decrementStock(topping.getId(), quantity);
+
+            log.debug("在庫減算実行: toppingId={}, quantity={}", topping.getId(), quantity);
+        }
 	}
 
 	/**
@@ -161,4 +184,5 @@ public class OrderService {
 		this.sender.send(msg);
 		log.info("注文完了メール送信: email={}", email);
 	}
+
 }

@@ -16,17 +16,22 @@ public class Topping {
 	private Integer priceM;
 	//Lサイズ時の価格
 	private Integer priceL;
-	
+	//トッピングの在庫数　
+	private Integer stockAmount;
 	//コンストラクター
 	public Topping() {}
 	
-	public Topping(Integer id, String name, Integer priceM, Integer priceL) {
-		super();
+	
+
+	public Topping(Integer id, String name, Integer priceM, Integer priceL, Integer stockAmount) {
 		this.id = id;
 		this.name = name;
 		this.priceM = priceM;
 		this.priceL = priceL;
+		this.stockAmount = stockAmount;
 	}
+
+
 
 	//ゲッターとセッター
 	public Integer getId() {
@@ -61,11 +66,25 @@ public class Topping {
 		this.priceL = priceL;
 	}
 
-	//toString
+		public Integer getStockAmount() {
+		return stockAmount;
+	}
+
+	public void setStockAmount(Integer stockAmount) {
+		this.stockAmount = stockAmount;
+	}
+
+
+
 	@Override
 	public String toString() {
-		return "Topping [id=" + id + ", name=" + name + ", priceM=" + priceM + ", priceL=" + priceL + "]";
+		return "Topping [id=" + id + ", name=" + name + ", priceM=" + priceM + ", priceL=" + priceL + ", stockAmount="
+				+ stockAmount + "]";
 	}
+
+
+	//toString
+	
 	
 	
 }

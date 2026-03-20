@@ -1,5 +1,6 @@
 package com.example.controller;
 
+import java.sql.Timestamp; 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -82,28 +83,29 @@ public class OrderControler {
 	@RequestMapping("/order")
 	public String orderCompletion(@Validated OrderForm form, BindingResult result, Model model) {
 		// 昨日の日付を取得し配達日と比較
-		Date date = new Date();
-		Calendar yesterday = Calendar.getInstance();
-		yesterday.setTime(date);
-		yesterday.add(Calendar.DAY_OF_MONTH, -1);
-		date = yesterday.getTime();
+		Date now = new Date();
+		Calendar calYesterday = Calendar.getInstance();
+		calYesterday.setTime(now);
+        calYesterday.add(Calendar.DAY_OF_MONTH, -1);
+        Date yesterday = calYesterday.getTime();
 
 		if (result.hasErrors()) {
-			// IllegalArgumentExceptionで捕まるのでif文の中に記載
+			// illigalArgumentExsepsionで捕まるのでif文の中に記載
 			if (form.getOrderDate() == null) {
-				log.warn("注文エラー: 配達日未入力");
-				model.addAttribute("errorDeliveryDate", "error.empty.deliveryTime");
-				return "/order/order_confirm";
+				model.addAttribute("errorDeliveryDate", "配達日を入力してください");
+				return "order/order_confirm";
 			}
-			if (date.after(form.getOrderDate())) {
-				log.warn("注文エラー: 配達日が過去日付 orderDate={}", form.getOrderDate());
-				model.addAttribute("errorDeliveryDate", "error.delivery.past");
-				return "/order/order_confirm";
+			if (yesterday.after(form.getOrderDate())) {
+				model.addAttribute("errorDeliveryDate", "配達日が過去の日付になっています");
+				return "order/order_confirm";
 			}
 
-			log.warn("注文エラー: バリデーションエラー");
-			return "/order/order_confirm";
+			return "order/order_confirm";
 		}
+
+
+
+
 		// 本日の日付を入手し配達時間をセット
 		Date checkTime = new Date();
 		Calendar timePlusThree = Calendar.getInstance();
@@ -136,26 +138,88 @@ public class OrderControler {
 			return "/order/order_confirm";
 		}
 
+		// --- 【修正箇所】配達日時の組み立てロジックの刷新 ---
+        /**
+         * 1970年問題を解決するため、Calendarクラスを使用して
+         * 「ユーザーが選択した日付」と「ユーザーが選択した時間」を正確に合成します。
+         */
+        Calendar deliveryCal = Calendar.getInstance();
+        // ユーザーがフォームで入力した日付をセット (例: 2026/03/16)
+        deliveryCal.setTime(form.getOrderDate()); 
+        // ユーザーが選択した時間をセット (例: 10時)
+        deliveryCal.set(Calendar.HOUR_OF_DAY, form.getIntegerDeliveryTime());
+        deliveryCal.set(Calendar.MINUTE, 0);
+        deliveryCal.set(Calendar.SECOND, 0);
+        deliveryCal.set(Calendar.MILLISECOND, 0);
+
+        // 合成した日時をDate型およびTimestamp型として取得
+        Date deliveryDate = deliveryCal.getTime();
+        Timestamp deliveryTimestamp = new Timestamp(deliveryCal.getTimeInMillis());
+
+        // 現在時刻から3時間後の時刻を計算してチェック
+        Calendar calThreeHoursLater = Calendar.getInstance();
+        calThreeHoursLater.setTime(now);
+        calThreeHoursLater.add(Calendar.HOUR_OF_DAY, 3);
+        
+        if (calThreeHoursLater.getTime().after(deliveryDate)) {
+            model.addAttribute("errorDeliveryDate", "今から3時間後の日時をご入力ください");
+            return "/order/order_confirm";
+        }
+
 		Order order = new Order();
 		BeanUtils.copyProperties(form, order);
 
 		// 郵便番号のハイフンを消してドメインにセット
 		order.setDestinationZipcode(form.getDestinationZipcode().replace("-", ""));
 
-		order.setDeliveryTime(form.getTimestamp());
 
 
+
+		try {
+            // 在庫チェックを含む注文処理を実行
+            service.order(order);
+        } catch (RuntimeException e) {
+            // Serviceで投げられた在庫切れ例外をキャッチ
+            log.warn("注文エラー: 在庫不足エラー発生");
+
+            // --- ここから追加：在庫不足の商品を特定してカートから削除 ---
+            // セッションから現在のカートリストを取得（CartItemのリストとして取得）
+			@SuppressWarnings("unchecked")
+            List<com.example.domain.CartItem> cartList = (List<com.example.domain.CartItem>) session.getAttribute("cartItemList");
+            
+            if (cartList != null) {
+                String errorMsg = e.getMessage(); // 例外メッセージ（トッピング名入り）
+
+                // リストから「エラーメッセージに含まれるトッピング名」を持つ商品を削除
+                cartList.removeIf(item -> 
+                    item.getToppingList() != null && item.getToppingList().stream()
+                        .anyMatch(t -> errorMsg.contains(t.getName()))
+                );
+            }
+            
+
+            // 例外メッセージ（トッピング名入り）をモデルにセット
+            model.addAttribute("stockError", e.getMessage());
+            // 注文確認画面へ戻る
+            return "/order/order_confirm";
+        }
+
+		// セッションからuser情報を取得し完了メールを送信
 		User user = (User) session.getAttribute("user");
+
         @SuppressWarnings("unchecked")
         List<CartItem> cartItemList = (List<CartItem>) session.getAttribute("cartItemList");
-		
-		service.order(order, user.getId(), cartItemList);
-		
-		service.sendMail(user.getEmail());
 
-		session.removeAttribute("cartItemList");
+        // ② 引数を増やして呼び出す（パズルのピースを合わせる）
+        service.order(order, user.getId(), cartItemList);
 
-		return "redirect:/orderCompletion";
+        // ③ メール送信も新しいルール (Order, String) で呼び出す
+        service.sendMail(order, user.getEmail(), cartItemList);
+
+	    	session.removeAttribute("cartItemList");
+
+
+		    return "redirect:/orderCompletion";
 	}
 
 	@RequestMapping("orderCompletion")
