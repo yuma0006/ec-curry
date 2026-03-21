@@ -361,6 +361,37 @@ class OrderServiceTest {
 
       verify(orderItemRepository, times(2)).order(any(OrderItem.class));
     }
+
+    /**
+     * 在庫不足が発生した場合に例外が伝播することを確認する。
+     */
+    @Test
+    @DisplayName("異常系: 在庫不足時にStockShortageExceptionがスローされる")
+    void throwStockShortageException_whenStockIsInsufficient() {
+        Order order = createSampleOrder(null);
+        order.setPaymentMethod(1);
+
+        Integer userId = 5;
+        Topping topping = new Topping();
+        topping.setId(1);
+        CartItem cartItem = new CartItem();
+        cartItem.setToppingList(List.of(topping));
+        List<CartItem> cartItemList = List.of(cartItem);
+
+        Cart cart = new Cart();
+        cart.setId(1);
+        when(cartService.getOrCreateCart(userId)).thenReturn(cart);
+        when(cartService.findItemsByCartId(1)).thenReturn(cartItemList);
+        when(orderItemRepository.order(any())).thenReturn(1);
+
+        // トッピングの在庫減算時に例外を投げるように設定
+        doThrow(new com.example.exception.StockShortageException("在庫不足"))
+            .when(toppingRepository).decrementStock(eq(1), any());
+
+        assertThrows(com.example.exception.StockShortageException.class, () -> {
+            orderService.order(order, userId);
+        });
+    }
   }
 
   /**

@@ -45,16 +45,21 @@ public class ToppingRepository {
 	}
 
 	/**
-	 * トッピングの在庫を1つ減らす
-	 * * @param id トッピングID
+	 * トッピングの在庫を減らす
+	 * @param id トッピングID
+	 * @param amount 減らす個数
 	 */
 	public void decrementStock(Integer id, Integer amount) {
-		// 1を引くのではなく、引数で渡された amount を引く
 		String sql = "UPDATE toppings SET stock_amount = stock_amount - :amount WHERE id = :id AND stock_amount >= :amount";
 		SqlParameterSource param = new MapSqlParameterSource()
 				.addValue("id", id)
 				.addValue("amount", amount);
-		template.update(sql, param);
+		
+		int affected = template.update(sql, param);
+		if (affected == 0) {
+			Topping topping = findById(id);
+			throw new com.example.exception.StockShortageException("トッピング「" + topping.getName() + "」の在庫が不足しています（現在の在庫: " + topping.getStockAmount() + "）");
+		}
 	}
 
 	/**
