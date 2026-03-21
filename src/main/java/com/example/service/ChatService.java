@@ -216,14 +216,14 @@ public class ChatService {
 
         String allergyPart = """
             [Rules for allergen-related answers]
+            - CRITICAL: You MUST only use the allergen data provided in [Toppings and allergen information].
+            - NEVER use your own knowledge or training data about allergens. The provided list is the ONLY source of truth.
             - First line: restate the user's allergen. e.g. "乳製品アレルギーですね。"
-            - Then write "乳製品に関するトッピング一覧" and list toppings that contain the allergen
-              as numbered list "1.-", "2.-", etc. clearly stating they should be avoided. e.g. "1. ツナマヨ"
-            - Then write "おすすめの組み合わせ3つ" and list up to 3 combinations selected only from toppings marked as "なし".
-            - The LAST line of the entire answer must be exactly:
-              "実際の原材料は店舗スタッフへご確認ください。"
-              and there must be NO sentences after this line.
-            - Do NOT guess actual ingredients or manufacturing process.
+            - Then write "卵に関するトッピング一覧" and list ONLY toppings whose allergen field explicitly contains "卵".
+              DO NOT include toppings whose allergen field is "乳成分" even if you think they might contain eggs.
+            - Then write "おすすめの組み合わせ3つ" and list ONLY toppings whose allergen field is EXACTLY "なし".
+              DO NOT include any topping whose allergen field contains anything other than "なし".
+            - The LAST line must be exactly: "実際の原材料は店舗スタッフへご確認ください。"
             """;
 
         String recommendPart = """
@@ -278,10 +278,6 @@ public class ChatService {
     // ================================================================
     private boolean isCurryRelated(String userMessage) {
         String result = chatClient.prompt()
-            .options(OpenAiChatOptions.builder()
-                .temperature(0.0)
-                .maxTokens(5)
-                .build())
             .system("""
                 あなたは質問分類器です。
                 入力がカレー・トッピング・食材・アレルゲン・食品アレルギーに関係する場合のみ「YES」、
