@@ -83,3 +83,21 @@ th {
   text-align: center;      /* 文字を各ブロックの中央にする */
   white-space: nowrap;     /* 狭い時に勝手に改行されないようにする */
 }
+
+/* 商品画像のオーバーレイコンテナ */
+.item-overlay-container {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+/* オーバーレイされるトッピング画像 */
+.topping-overlay {
+  position: absolute;
+  pointer-events: none;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.5));
+}
+
