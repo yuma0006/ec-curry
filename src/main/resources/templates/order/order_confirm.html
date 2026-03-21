@@ -16,6 +16,21 @@
     <div class="container">
       <div th:insert="header::header">
       </div>
+
+        <div class="row" th:if="${stockError}">
+        <div class="col-xs-offset-1 col-xs-10">
+          <div class="alert alert-danger text-center" style="margin-top: 20px;">
+            <h4 th:text="${stockError}" style="font-weight: bold;"></h4>
+            <p>大変お手数ですが、一度内容をご確認の上、商品を選び直してください。</p>
+            
+            <div style="margin-top: 15px;">
+              <a th:href="@{/showList}" class="btn btn-warning btn-lg" style="color: #000; font-weight: bold;">
+                商品一覧に戻って選び直す
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
       <!-- table -->
       <div class="row">
         <div

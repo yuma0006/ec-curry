@@ -1,15 +1,19 @@
 package com.example.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,8 +83,8 @@ public class ItemRepositoryTest {
         assertTrue(itemList.size() >= 1, "少なくとも1つの商品が見つかるはずです");
 
         boolean foundKatsu = false;
-        for(Item item : itemList) {
-            if(item.getName().contains("カツ")) {
+        for (Item item : itemList) {
+            if (item.getName().contains("カツ")) {
                 foundKatsu = true;
                 break;
             }
@@ -121,19 +125,281 @@ public class ItemRepositoryTest {
         assertNotNull(foundItem, "IDによる詳細検索で商品が見つかる必要があります");
         assertEquals("詳細テストカレー", foundItem.getName());
         assertEquals("詳細表示テスト用", foundItem.getDescription());
+        assertEquals(1200, foundItem.getPriceM());
+        assertEquals(2200, foundItem.getPriceL());
+        assertEquals("detail.jpg", foundItem.getImagePath());
+    }
+
+    /**
+     * findAllメソッドのテスト.
+     * 削除済み商品が一覧取得結果に含まれないことを確認します。
+     */
+    @Test
+    void testFindAll_ExcludeDeleted() {
+        Item item = new Item();
+        item.setName("削除済みカレー");
+        item.setDescription("削除済み");
+        item.setPriceM(999);
+        item.setPriceL(1999);
+        item.setImagePath("deleted.jpg");
+        item.setDeleted(true);
+        itemRepository.insert(item);
+
+        List<Item> itemList = itemRepository.findAll();
+        boolean found = itemList.stream().anyMatch(i -> "削除済みカレー".equals(i.getName()));
+        assertFalse(found, "削除済み商品はfindAllの結果に含まれてはなりません");
+    }
+
+    /**
+     * findByNameメソッドのテスト.
+     * 削除済み商品が名前検索結果に含まれないことを確認します。
+     */
+    @Test
+    void testFindByName_ExcludeDeleted() {
+        Item item = new Item();
+        item.setName("検索除外カレー");
+        item.setDescription("削除済み");
+        item.setPriceM(888);
+        item.setPriceL(1888);
+        item.setImagePath("exclude.jpg");
+        item.setDeleted(true);
+        itemRepository.insert(item);
+
+        List<Item> itemList = itemRepository.findByName("検索除外");
+        if (itemList != null) {
+            boolean found = itemList.stream().anyMatch(i -> "検索除外カレー".equals(i.getName()));
+            assertFalse(found, "削除済み商品はfindByNameの結果に含まれてはなりません");
+        }
+    }
+
+    /**
+     * findByNameメソッドのテスト.
+     * 同じ検索文字列に一致する商品が複数件取得できることを確認します。
+     */
+    @Test
+    void testFindByName_MultipleResults() {
+        for (int i = 0; i < 3; i++) {
+            Item item = new Item();
+            item.setName("共通名グループ" + i);
+            item.setDescription("複数件テスト" + i);
+            item.setPriceM(100 + i);
+            item.setPriceL(200 + i);
+            item.setImagePath("multi" + i + ".jpg");
+            item.setDeleted(false);
+            itemRepository.insert(item);
+        }
+
+        List<Item> itemList = itemRepository.findByName("共通名グループ");
+        assertNotNull(itemList);
+        assertTrue(itemList.size() >= 3);
+    }
+
+    /**
+     * 削除済み商品は名前検索にヒットしないことを確認します。
+     * ※ showItemDetail の挙動確認ではなく、findByName の削除済み除外確認です。
+     */
+    @Test
+    void testFindByName_DeletedItemReturnsNull() {
+        Item item = new Item();
+        item.setName("詳細用削除済み");
+        item.setDescription("削除済み");
+        item.setPriceM(500);
+        item.setPriceL(700);
+        item.setImagePath("deleted-detail.jpg");
+        item.setDeleted(true);
+        itemRepository.insert(item);
+
+        List<Item> itemList = itemRepository.findByName("詳細用削除済み");
+        assertNull(itemList, "削除済みは名前検索にヒットしないはず");
     }
 
     /**
      * getAllNamesメソッドのテスト.
-     * 登録されているすべての商品名を取得し、nullや空ではないことを確認します。
+     * 削除済み商品の名前が一覧に含まれないことを確認します。
+     */
+    @Test
+    void testGetAllNames_ExcludeDeleted() {
+        Item item = new Item();
+        item.setName("名前除外カレー");
+        item.setDescription("削除済み");
+        item.setPriceM(777);
+        item.setPriceL(1777);
+        item.setImagePath("name-exclude.jpg");
+        item.setDeleted(true);
+        itemRepository.insert(item);
+
+        List<String> names = itemRepository.getAllNames();
+        assertFalse(names.contains("名前除外カレー"), "削除済み商品の名前はgetAllNamesに含まれてはなりません");
+    }
+
+    /**
+     * insertメソッドのテスト.
+     * 全フィールドを設定して登録し、正常に検索できることを確認します。
+     */
+    @Test
+    void testInsert_WithFullFields() {
+        Item item = new Item();
+        item.setName("フルフィールドカレー");
+        item.setDescription("全部入り");
+        item.setPriceM(1500);
+        item.setPriceL(2500);
+        item.setImagePath("full.png");
+        item.setDeleted(false);
+
+        itemRepository.insert(item);
+
+        List<Item> itemList = itemRepository.findByName("フルフィールド");
+        assertNotNull(itemList);
+        assertEquals(1, itemList.size());
+        assertEquals("フルフィールドカレー", itemList.get(0).getName());
+        assertEquals("全部入り", itemList.get(0).getDescription());
+        assertEquals(1500, itemList.get(0).getPriceM());
+        assertEquals(2500, itemList.get(0).getPriceL());
+        assertEquals("full.png", itemList.get(0).getImagePath());
+    }
+
+    /**
+     * findByNameメソッドのテスト.
+     * 部分一致検索ができることを確認します。
+     */
+    @Test
+    void testFindByName_PartialMatch() {
+        Item item = new Item();
+        item.setName("あいうえおカレー");
+        item.setDescription("部分一致用");
+        item.setPriceM(600);
+        item.setPriceL(800);
+        item.setImagePath("partial.jpg");
+        item.setDeleted(false);
+        itemRepository.insert(item);
+
+        List<Item> result = itemRepository.findByName("うえお");
+        assertNotNull(result);
+        assertTrue(result.stream().anyMatch(i -> "あいうえおカレー".equals(i.getName())));
+    }
+
+    /**
+     * findAllメソッドのテスト.
+     * price_mの昇順で並んでいることを確認します。
+     */
+    @Test
+    void testFindAll_OrderByPriceMAsc() {
+        Item item1 = new Item();
+        item1.setName("並び順確認商品A");
+        item1.setDescription("高い");
+        item1.setPriceM(900);
+        item1.setPriceL(1100);
+        item1.setImagePath("a.jpg");
+        item1.setDeleted(false);
+        itemRepository.insert(item1);
+
+        Item item2 = new Item();
+        item2.setName("並び順確認商品B");
+        item2.setDescription("安い");
+        item2.setPriceM(300);
+        item2.setPriceL(500);
+        item2.setImagePath("b.jpg");
+        item2.setDeleted(false);
+        itemRepository.insert(item2);
+
+        Item item3 = new Item();
+        item3.setName("並び順確認商品C");
+        item3.setDescription("中間");
+        item3.setPriceM(600);
+        item3.setPriceL(800);
+        item3.setImagePath("c.jpg");
+        item3.setDeleted(false);
+        itemRepository.insert(item3);
+
+        List<Item> result = itemRepository.findAll();
+
+        List<Item> targets = result.stream()
+                .filter(i -> i.getName().startsWith("並び順確認商品"))
+                .collect(Collectors.toList());
+
+        assertEquals(3, targets.size());
+        assertEquals("並び順確認商品B", targets.get(0).getName());
+        assertEquals("並び順確認商品C", targets.get(1).getName());
+        assertEquals("並び順確認商品A", targets.get(2).getName());
+    }
+
+    /**
+     * findByNameメソッドのテスト.
+     * price_mの昇順で並んでいることを確認します。
+     */
+    @Test
+    void testFindByName_OrderByPriceMAsc() {
+        Item item1 = new Item();
+        item1.setName("検索並び商品");
+        item1.setDescription("高い");
+        item1.setPriceM(1000);
+        item1.setPriceL(1200);
+        item1.setImagePath("x1.jpg");
+        item1.setDeleted(false);
+        itemRepository.insert(item1);
+
+        Item item2 = new Item();
+        item2.setName("検索並び商品");
+        item2.setDescription("安い");
+        item2.setPriceM(400);
+        item2.setPriceL(600);
+        item2.setImagePath("x2.jpg");
+        item2.setDeleted(false);
+        itemRepository.insert(item2);
+
+        Item item3 = new Item();
+        item3.setName("検索並び商品");
+        item3.setDescription("中間");
+        item3.setPriceM(700);
+        item3.setPriceL(900);
+        item3.setImagePath("x3.jpg");
+        item3.setDeleted(false);
+        itemRepository.insert(item3);
+
+        List<Item> result = itemRepository.findByName("検索並び商品");
+
+        assertNotNull(result);
+        assertTrue(result.size() >= 3);
+
+        List<Item> targets = result.stream()
+                .filter(i -> "検索並び商品".equals(i.getName()))
+                .collect(Collectors.toList());
+
+        assertEquals(3, targets.size());
+        assertEquals(400, targets.get(0).getPriceM());
+        assertEquals(700, targets.get(1).getPriceM());
+        assertEquals(1000, targets.get(2).getPriceM());
+    }
+
+    /**
+     * getAllNamesメソッドの正常系テスト.
+     * 登録済みの商品名が取得結果に含まれることを確認します。
      */
     @Test
     void testGetAllNames() {
-        List<String> names = itemRepository.getAllNames();
-        assertNotNull(names, "名前リストがnullであってはなりません");
-        assertTrue(names.size() > 0, "名前リストが空であってはなりません");
+        Item item = new Item();
+        item.setName("名前一覧確認カレー");
+        item.setDescription("名前一覧テスト");
+        item.setPriceM(850);
+        item.setPriceL(1050);
+        item.setImagePath("names.jpg");
+        item.setDeleted(false);
+        itemRepository.insert(item);
 
-        assertTrue(names.stream().anyMatch(name -> name.length() > 0),
-                "名前リストに空でない文字列が含まれている必要があります");
+        List<String> names = itemRepository.getAllNames();
+
+        assertNotNull(names, "商品名一覧がnullであってはなりません");
+        assertFalse(names.isEmpty(), "商品名一覧が空であってはなりません");
+        assertTrue(names.contains("名前一覧確認カレー"), "登録した商品名が一覧に含まれている必要があります");
+    }
+
+    /**
+     * showItemDetailメソッドの異常系テスト.
+     * 存在しないIDを指定した場合に例外が発生することを確認します。
+     */
+    @Test
+    void testShowItemDetail_NotFound() {
+        assertThrows(EmptyResultDataAccessException.class,
+                () -> itemRepository.showItemDetail(999999));
     }
 }

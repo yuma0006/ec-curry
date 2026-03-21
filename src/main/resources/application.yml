@@ -1,6 +1,4 @@
 spring:
-  profiles:
-    active: dev
   config:
     import: optional:file:.env[.properties]
   datasource:
@@ -12,8 +10,18 @@ spring:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
 
-# 商品一覧の画像のURLにsessionidが勝手に混入し画像がリンク切れになる不具合対応の設定
+logging:
+  file:
+  　name: ${LOG_FILE_PATH:curry.log}
+   
+  # 商品一覧の画像のURLにsessionidが勝手に混入し画像がリンク切れになる不具合対応の設定
 server:
   servlet:
     session:
       tracking-modes: cookie
+
+mail:
+  from: curry-admin@example.com
+  subject: 【ラクラクカリー】ご注文ありがとうございました
+
+

@@ -94,12 +94,29 @@
                       </label>
                     </div>
                     <div class="col-sm-12" id="topping">
+<<<<<<< HEAD
                     	<div th:each="topping, status : ${application.toppingList}">
 	                      <label class="checkbox-inline">
 	                        <input th:text="${topping.name}" type="checkbox" class="checkbox" name="toppingIndex" th:value="${status.index}" th:data-topping-id="${topping.id}"/>
 	                      </label>
                       	</div>
+=======
+                      <div th:each="topping, status : ${application.toppingList}">
+                       <label class="checkbox-inline">
+                         <input 
+                          type="checkbox" 
+                          class="checkbox" 
+                          name="toppingIndex" 
+                          th:value="${status.index}"
+                          th:disabled="${topping.stockAmount == 0}" 
+                        /> <span th:text="${topping.name}">トッピング名</span>
+                        <span th:if="${topping.stockAmount == 0}" style="color: red; font-weight: bold;">(×在庫切れ)</span>
+                        <span th:if="${topping.stockAmount > 0 && topping.stockAmount <= 5}" style="color: red; font-weight: bold;">(△在庫残りわずか)</span> 
+                        </span>
+                      </label>
+>>>>>>> develop
                     </div>
+                  </div>
                   </div>
                 </div>
               </div>

@@ -1,11 +1,14 @@
 package com.example.repository;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.jdbc.core.BeanPropertyRowMapper;
-//import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -29,8 +32,8 @@ public class OrderItemRepository {
 	@Autowired
 	private NamedParameterJdbcTemplate template;
 
-	// private static final RowMapper<OrderItemRepository> ORDER_ITEM_ROW_MAPPER
-	// = new BeanPropertyRowMapper<>(OrderItemRepository.class);
+	private static final RowMapper<OrderItem> ORDER_ITEM_ROW_MAPPER
+			= new BeanPropertyRowMapper<>(OrderItem.class);
 
 	/**
 	 * order_itemsにINSERTする
@@ -54,5 +57,11 @@ public class OrderItemRepository {
 				orderItem.getId(), orderItem.getOrderId(), orderItem.getItemId());
 
 		return orderItem.getId();
+	}
+
+	public List<OrderItem> findByOrderId(Integer orderId) {
+		String sql = "SELECT * FROM order_items WHERE order_id = :orderId";
+		SqlParameterSource param = new MapSqlParameterSource("orderId", orderId);
+		return template.query(sql, param, ORDER_ITEM_ROW_MAPPER);
 	}
 }

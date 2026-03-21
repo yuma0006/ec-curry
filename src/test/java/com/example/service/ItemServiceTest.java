@@ -227,13 +227,71 @@ public class ItemServiceTest {
      * 存在しないページ番号が指定された場合、空の結果が返却されることを確認する。
      */
     @Test
-    @DisplayName("ページング処理のテスト（範囲外のページ指定）")
-    void testShowListPagingOutOfRange() {
-        List<Item> itemList = Arrays.asList(item1);
+    @DisplayName("ページング処理のテスト（1ページぴったり）")
+    void testShowListPaging_JustOnePage() {
+        List<Item> itemList = Arrays.asList(item1, item2, new Item());
+        Page<Item> resultPage = itemService.showListPaging(1, 3, itemList);
+        assertEquals(3, resultPage.getContent().size());
+        assertFalse(resultPage.hasNext());
+    }
 
+    @Test
+    @DisplayName("ページング処理のテスト（最終ページが端数）")
+    void testShowListPaging_LastPageHasFewerItems() {
+        List<Item> itemList = Arrays.asList(item1, item2, new Item(), new Item());
         Page<Item> resultPage = itemService.showListPaging(2, 3, itemList);
+        assertEquals(1, resultPage.getContent().size());
+    }
 
+    @Test
+    @DisplayName("全トッピング検索のテスト（0件の場合）")
+    void testFindAllTopping_Empty() {
+        when(toppingRepository.findAllTopping()).thenReturn(new ArrayList<>());
+        List<Topping> result = itemService.findAllTopping();
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    @DisplayName("全商品名取得のテスト（0件の場合）")
+    void testGetAllNames_Empty() {
+        when(itemRepository.getAllNames()).thenReturn(new ArrayList<>());
+        List<String> result = itemService.getAllNames();
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    @DisplayName("商品詳細取得のテスト（存在しないID）")
+    void testShowItemDetail_NotFound() {
+        when(itemRepository.showItemDetail(999)).thenReturn(null);
+        Item result = itemService.showItemDetail(999);
+        assertNull(result);
+    }
+
+    @Test
+    @DisplayName("商品名検索のテスト（結果なし）")
+    void testFindByName_NoResult() {
+        when(itemRepository.findByName("存在しない")).thenReturn(null);
+        List<Item> result = itemService.findByName("存在しない");
+        assertNull(result);
+    }
+
+    @Test
+    @DisplayName("商品名検索のテスト（スペースのみの場合、RepositoryのfindByNameが呼ばれること）")
+    void testFindByName_SpaceOnly() {
+        when(itemRepository.findByName(" ")).thenReturn(new ArrayList<>());
+        List<Item> result = itemService.findByName(" ");
+        assertTrue(result.isEmpty());
+        verify(itemRepository).findByName(" ");
+    }
+
+    @Test
+    @DisplayName("ページング処理のテスト（開始位置がリストサイズを超える場合）")
+    void testShowListPaging_OutOfBounds() {
+        List<Item> itemList = Arrays.asList(item1, item2);
+        // 1ページ3件の場合、2ページ目はインデックス3から。要素数2なので範囲外。
+        Page<Item> resultPage = itemService.showListPaging(2, 3, itemList);
+        
         assertTrue(resultPage.getContent().isEmpty());
-        assertEquals(1, resultPage.getTotalElements());
+        assertEquals(2, resultPage.getTotalElements());
     }
 }

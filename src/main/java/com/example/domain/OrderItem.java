@@ -1,6 +1,8 @@
 package com.example.domain;
 
 import java.util.List;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class OrderItem {
 
@@ -80,6 +82,17 @@ public class OrderItem {
 		} else {
 			return (item.getPriceL()+(this.getOrderTopping().size() * 300)) * this.getQuantity();
 		}		
+	}
+
+	/**
+	 * 税抜き価格の小計を返す.
+	 * 
+	 * @return 税抜き価格の小計
+	 */
+	public Integer getSubTotalBeforeTax() {
+		return BigDecimal.valueOf(this.getSubTotal())
+				.divide(BigDecimal.valueOf(1.1), 0, RoundingMode.DOWN)
+				.intValue();
 	}
 
 }

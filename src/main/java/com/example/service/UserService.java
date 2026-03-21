@@ -105,7 +105,6 @@ public class UserService {
 		if(sessionPass != null && sessionPass.equals(numPass)) {
 			return "OK";
 		} else {
-			// log.warn("2段階認証失敗: email={}", email);
 			return "NO";
 		}
 	}
