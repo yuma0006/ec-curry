@@ -106,7 +106,6 @@
                         /> <span th:text="${topping.name}">トッピング名</span>
                         <span th:if="${topping.stockAmount == 0}" style="color: red; font-weight: bold;">(×在庫切れ)</span>
                         <span th:if="${topping.stockAmount > 0 && topping.stockAmount <= 5}" style="color: red; font-weight: bold;">(△在庫残りわずか)</span> 
-                        </span>
                       </label>
                     </div>
                   </div>

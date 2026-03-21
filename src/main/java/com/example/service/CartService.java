@@ -62,7 +62,7 @@ public class CartService {
 	 * 
 	 */
 	public List<Topping> getToppingIndex(List<Topping> toppingList, List<String> toppingIndex) {
-		if (toppingIndex == null) {
+		if (toppingIndex == null || toppingList == null) {
 			return new LinkedList<>();
 		}
 		List<Topping> toppings = new LinkedList<>();

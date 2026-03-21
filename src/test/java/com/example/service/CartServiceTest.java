@@ -157,6 +157,20 @@ class CartServiceTest {
     }
 
     /**
+     * {@code toppingList} が {@code null} の場合、空リストが返されることを確認する。
+     */
+    @Test
+    @DisplayName("toppingListがnullのとき、空リストが返される")
+    void returnEmptyList_whenToppingListIsNull() {
+      List<String> toppingIndex = List.of("0");
+
+      List<Topping> result = cartService.getToppingIndex(null, toppingIndex);
+
+      assertNotNull(result);
+      assertTrue(result.isEmpty());
+    }
+
+    /**
      * {@code toppingIndex} に1件のインデックスが含まれる場合、
      * 対応するトッピングが1件返されることを確認する。
      */

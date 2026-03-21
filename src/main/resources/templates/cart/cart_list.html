@@ -71,9 +71,9 @@
                       <img th:each="topping, toppingStatus : ${cart.toppingList}"
                            th:src="@{/img_curry/toppings/topping_} + ${topping.id} + '.png'"
                            class="topping-overlay"
-                           th:style="'top:' + (${topping.id == 14 || topping.id == 22} ? '20%' : (15 + ((toppingStatus.index * 17) % 45)) + '%') + ';' +
-                                     'left:' + (${topping.id == 14 || topping.id == 22} ? '10%' : (10 + ((toppingStatus.index * 23) % 45)) + '%') + ';' +
-                                     'width:' + (${topping.id == 14 || topping.id == 22} ? '75%' : '30%') + ';'"
+                           th:style="'top:' + (${topping.id == 14 || topping.id == 22 ? '20%' : (15 + ((toppingStatus.index * 17) % 45)) + '%'}) + ';' +
+                                     'left:' + (${topping.id == 14 || topping.id == 22 ? '10%' : (10 + ((toppingStatus.index * 23) % 45)) + '%'}) + ';' +
+                                     'width:' + (${topping.id == 14 || topping.id == 22 ? '75%' : '30%'}) + ';'"
                       />
                     </div><br />
 

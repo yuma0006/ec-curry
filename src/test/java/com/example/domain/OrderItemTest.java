@@ -42,4 +42,24 @@ public class OrderItemTest {
         // 4600 / 1.1 = 4181 (税抜)
         assertEquals(4181, orderItem.getSubTotalBeforeTax(), "Lサイズ・トッピングありの税抜き小計が正しくありません");
     }
+
+    @Test
+    @DisplayName("null項目がある場合の小計計算テスト（防御コードの検証）")
+    public void testGetSubTotalWithNulls() {
+        OrderItem orderItem = new OrderItem();
+        // 全てnullの場合、0を返すこと
+        assertEquals(0, orderItem.getSubTotal(), "全てnullのときは0を返すべきです");
+
+        orderItem.setSize("M");
+        assertEquals(0, orderItem.getSubTotal(), "itemがnullのときは0を返すべきです");
+
+        Item item = new Item();
+        item.setPriceM(1000);
+        orderItem.setItem(item);
+        assertEquals(0, orderItem.getSubTotal(), "quantityがnullのときは0を返すべきです");
+
+        orderItem.setQuantity(1);
+        // orderToppingはコンストラクタ(初期化)で空リストになっているはずなので、ここで計算ができる
+        assertEquals(1000, orderItem.getSubTotal(), "項目が揃えば計算できるはずです");
+    }
 }
