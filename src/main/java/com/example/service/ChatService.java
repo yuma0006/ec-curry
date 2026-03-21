@@ -148,10 +148,6 @@ public class ChatService {
 
         // 🛡 守衛④：maxTokens で無限ループ防止・途中切れ防止
         String reply = chatClient.prompt()
-            .options(OpenAiChatOptions.builder()
-                .temperature(0.1)
-                .maxTokens(500)
-                .build())
             .system(systemPrompt)
             .user(userMessage)
             .call()
@@ -173,7 +169,7 @@ public class ChatService {
         }
         if (m.contains("おすすめ") || m.contains("オススメ")
             || m.contains("合うトッピング") || m.contains("合う")
-            || m.contains("相性") || m.contains("人気") || m.contains("定番")) {
+            || m.contains("相性") || m.contains("人気") || m.contains("定番") || m.contains("入ってる") || m.contains("含まれ") || m.contains("含む") || m.contains("成分")) {
             return QuestionType.RECOMMEND;
         }
         return QuestionType.OTHER;
@@ -216,15 +212,20 @@ public class ChatService {
 
         String allergyPart = """
             [Rules for allergen-related answers]
-            - CRITICAL: You MUST only use the allergen data provided in [Toppings and allergen information].
-            - NEVER use your own knowledge or training data about allergens. The provided list is the ONLY source of truth.
-            - First line: restate the user's allergen. e.g. "乳製品アレルギーですね。"
-            - Then write "卵に関するトッピング一覧" and list ONLY toppings whose allergen field explicitly contains "卵".
-              DO NOT include toppings whose allergen field is "乳成分" even if you think they might contain eggs.
-            - Then write "おすすめの組み合わせ3つ" and list ONLY toppings whose allergen field is EXACTLY "なし".
-              DO NOT include any topping whose allergen field contains anything other than "なし".
+            - CRITICAL: Use ONLY the allergen data from [Toppings and allergen information]. 
+              NEVER use your own knowledge. The provided list is the ONLY source of truth.
+            - A topping contains an allergen ONLY IF that allergen name appears explicitly 
+              in its allergen field. "乳成分" does NOT contain "卵". "卵・乳成分" contains BOTH.
+            - Step 1: Identify which allergen the user mentioned (e.g. "卵", "乳成分", "小麦" etc.)
+            - Step 2: First line - restate the user's allergen. e.g. "乳製品アレルギーですね。"
+            - Step 3: Write "〇〇に関するトッピング一覧" (replace 〇〇 with the user's allergen)
+                      and list ONLY toppings whose allergen field explicitly contains that allergen.
+            - Step 4: Write "おすすめの組み合わせ3つ" and list ONLY toppings 
+                      whose allergen field is EXACTLY "なし".
+                      DO NOT include any topping that contains the user's allergen.
             - The LAST line must be exactly: "実際の原材料は店舗スタッフへご確認ください。"
             """;
+
 
         String recommendPart = """
             [Rules for recommendation answers]
