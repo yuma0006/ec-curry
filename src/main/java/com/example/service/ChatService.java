@@ -182,8 +182,8 @@ public class ChatService {
     // ユーザーが「乳」「卵」などと入力したかを先にチェックする
     boolean mentionsAllergen =
         m.contains("卵")    || m.contains("乳")    || m.contains("乳成分") ||
-        m.contains("小麦")  || m.contains("大豆")  || m.contains("えび") ||
-        m.contains("ごま")  || m.contains("ゼラチン") || m.contains("いか") ||
+        m.contains("小麦")  || m.contains("大豆")  || m.contains("えび") || m.contains("エビ") ||
+        m.contains("ごま")  || m.contains("ゼラチン") || m.contains("いか") || m.contains("イカ") ||
         m.contains("豚肉")  || m.contains("牛肉")  || m.contains("鶏肉");
 
     // ① 「アレルギー」「食べられない」「避け」「アレルゲン」「苦手」は
@@ -257,7 +257,7 @@ public class ChatService {
           + "[Java事前計算結果]\n"
           + precomputedAllergenResult + "\n"
           + "\n"
-          + "== CASE A: 「〇〇アレルギー」「苦手」「避けたい」の場合 ==\n"
+          + "== CASE A: 「〇〇アレルギー」「〇〇と〇〇アレルギー」「苦手」「避けたい」の場合 ==\n"
           + "- Step 1: \"〇〇アレルギーですね。\" と最初に書く\n"
           + "- Step 2: \"〇〇を含むトッピング一覧\" と書き、[Java事前計算結果]のリストをそのまま列挙する\n"
           + "          該当なしの場合は「該当するトッピングはありません。」と書く\n"
@@ -371,7 +371,7 @@ public class ChatService {
       // ALLERGEN_MAP に登録されているアレルゲン名を全部列挙する
       List<String> KNOWN_ALLERGENS = List.of(
           "卵", "乳", "乳成分", "小麦", "大豆", "甲殻類",
-          "ごま", "ゼラチン", "いか", "豚肉", "牛肉", "鶏肉", "えび"
+          "ごま", "ゼラチン", "いか", "イカ", "えび", "エビ", "豚肉", "牛肉", "鶏肉"
       );
 
       // ユーザーの入力の中に、上のアレルゲン名が含まれているか調べる
@@ -386,9 +386,15 @@ public class ChatService {
 
       StringBuilder result = new StringBuilder();
       for (String allergen : detectedAllergens) {
+          // カタカナ→ひらがな正規化（ALLERGEN_MAPの値と一致させるため）
+          String searchKey = allergen;
+          if (searchKey.equals("イカ")) searchKey = "いか";
+          if (searchKey.equals("エビ")) searchKey = "えび";
+
+          final String key = searchKey;
           // そのアレルゲンを含むトッピングを全件抽出（Javaの contains() で正確に判定）
           List<String> matched = ALLERGEN_MAP.entrySet().stream()
-              .filter(e -> e.getValue().contains(allergen))
+              .filter(e -> e.getValue().contains(key))
               .map(Map.Entry::getKey)
               .toList();
 
@@ -417,7 +423,7 @@ public class ChatService {
       return toppings.stream()
           .map(t -> "・%s → アレルゲン：%s".formatted(
               t.getName(),
-              ALLERGEN_MAP.getOrDefault(t.getName(), "情報なし")
+              ALLERGEN_MAP.getOrDefault(t.getName(), "なし")
           ))
           .collect(Collectors.joining("\n"));
   }

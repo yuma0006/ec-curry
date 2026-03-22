@@ -4,6 +4,7 @@ import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
@@ -18,14 +19,13 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class AiConfig {
 
-    @Bean
-    @Primary
-    public RestClient.Builder restClientBuilder() {
-        // @Primary を付けることで、Spring AI が RestClient.Builder を
-        // 注入するときにこの Bean が優先的に使われる
-        return RestClient.builder()
-            .requestFactory(new HttpComponentsClientHttpRequestFactory(
-                HttpClients.createDefault()
+  @Bean
+  @Primary
+  public RestClient.Builder restClientBuilder() {
+    return RestClient.builder().requestFactory(new BufferingClientHttpRequestFactory(
+                    new HttpComponentsClientHttpRequestFactory(
+                      HttpClients.createDefault()
+                    )
             ));
-    }
+  }
 }

@@ -16,7 +16,7 @@ spring:
       chat:
         options:
           model: llama3.1-8b
-          temperature: 0.1
+          temperature: 0.0
   http:
     client:
       factory: http-components
