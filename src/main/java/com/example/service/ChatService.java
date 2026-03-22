@@ -147,6 +147,16 @@ public class ChatService {
       String precomputedAllergenResult = "";
       if (type == QuestionType.ALLERGY) {
           precomputedAllergenResult = buildAllergenResult(userMessage);
+
+          // buildAllergenResult() が null を返した
+          // = KNOWN_ALLERGENS に登録されていないアレルゲン（例：枝豆）が入力された
+          // → OpenAI を呼ばずに Java で直接ユーザーに返す
+          if (precomputedAllergenResult == null) {
+              return new ChatResult(
+                  "申し訳ありません、ご指定のアレルゲンはトッピング情報に登録されていません。\n" +
+                  "実際の原材料は店舗スタッフへご確認ください。"
+              );
+          }
       }
 
       String systemPrompt = buildSystemPrompt(itemName, itemDescription, toppingInfo, type, precomputedAllergenResult);
@@ -263,8 +273,6 @@ public class ChatService {
           - 最終行は必ず: "実際の原材料は店舗スタッフへご確認ください。"
 
           == 共通ルール ==
-          - [Java事前計算結果]に「指定していないため」と書かれている場合は、
-            どのアレルゲンが気になるかユーザーに確認する
           - 余分なコメント（「〇〇はありません」など）をリストの後に加えない
           """.formatted(precomputedAllergenResult);
 
@@ -377,7 +385,7 @@ public class ChatService {
 
       // アレルゲン名が入力に含まれていなかった場合
       if (detectedAllergens.isEmpty()) {
-          return "（ユーザーが具体的なアレルゲン名を指定していないため、リストは提供できません）";
+          return null;
       }
 
       StringBuilder result = new StringBuilder();
