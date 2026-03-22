@@ -29,16 +29,13 @@ public class ChatController {
 
         if (message == null || message.isBlank()) {
             log.warn("メッセージが空のリクエスト");
-            return ResponseEntity.badRequest()
-                .body(Map.of("error", "メッセージが空です"));
+            return ResponseEntity.badRequest().body(Map.of("error", "メッセージが空です"));
         }
 
         ChatService.ChatResult result = chatService.chat(message, itemName, itemDescription);
 
         log.info("チャットレスポンス: reply={}", result.reply());
 
-        return ResponseEntity.ok(Map.of(
-            "reply", result.reply()
-        ));
+        return ResponseEntity.ok(Map.of("reply", result.reply()));
     }
 }
