@@ -153,7 +153,7 @@ public class ChatService {
         if (precomputedAllergenResult == null) {
             return new ChatResult(
                     "どのアレルゲンが気になりますか？\n" +
-                    "対応しているアレルゲン：卵・乳・小麦・大豆・甲殻類・ごま・ゼラチン・いか・豚肉・牛肉・鶏肉\n" +
+                    "対応しているアレルゲン：卵・乳・小麦・大豆・ごま・ゼラチン・いか・豚肉・牛肉・鶏肉・えび\n" +
                     "お知らせいただければ、該当するトッピングをご案内します。"
             );
         }
@@ -182,7 +182,7 @@ public class ChatService {
     // ユーザーが「乳」「卵」などと入力したかを先にチェックする
     boolean mentionsAllergen =
         m.contains("卵")    || m.contains("乳")    || m.contains("乳成分") ||
-        m.contains("小麦")  || m.contains("大豆")  || m.contains("甲殻類") ||
+        m.contains("小麦")  || m.contains("大豆")  || m.contains("えび") ||
         m.contains("ごま")  || m.contains("ゼラチン") || m.contains("いか") ||
         m.contains("豚肉")  || m.contains("牛肉")  || m.contains("鶏肉");
 
@@ -371,7 +371,7 @@ public class ChatService {
       // ALLERGEN_MAP に登録されているアレルゲン名を全部列挙する
       List<String> KNOWN_ALLERGENS = List.of(
           "卵", "乳", "乳成分", "小麦", "大豆", "甲殻類",
-          "ごま", "ゼラチン", "いか", "豚肉", "牛肉", "鶏肉"
+          "ごま", "ゼラチン", "いか", "豚肉", "牛肉", "鶏肉", "えび"
       );
 
       // ユーザーの入力の中に、上のアレルゲン名が含まれているか調べる
