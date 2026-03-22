@@ -143,7 +143,13 @@ public class ChatService {
 
       // 🛡 守衛③：質問タイプに合わせたシステムプロンプトを組み立てる
       String toppingInfo = buildToppingInfo();
-      String systemPrompt = buildSystemPrompt(itemName, itemDescription, toppingInfo, type);
+
+      String precomputedAllergenResult = "";
+      if (type == QuestionType.ALLERGY) {
+          precomputedAllergenResult = buildAllergenResult(userMessage);
+      }
+
+      String systemPrompt = buildSystemPrompt(itemName, itemDescription, toppingInfo, type, precomputedAllergenResult);
 
       // 🛡 守衛④：maxTokens で無限ループ防止・途中切れ防止
       String reply = chatClient.prompt()
@@ -204,7 +210,8 @@ public class ChatService {
       String itemName,
       String itemDescription,
       String toppingInfo,
-      QuestionType type
+      QuestionType type,
+      String precomputedAllergenResult
   ) {
       String common = """
           You are an assistant dedicated to the online curry shop "Rakuraku Curry EC Site".
@@ -234,40 +241,32 @@ public class ChatService {
 
       String allergyPart = """
           [Rules for allergen-related answers]
-          - CRITICAL: Use ONLY the allergen data from [Toppings and allergen information].
-            NEVER use your own knowledge. The provided list is the ONLY source of truth.
-          - A topping contains an allergen ONLY IF that allergen name appears explicitly
-            in its allergen field. "乳" does NOT contain "卵". "卵・乳" contains BOTH.
+          - CRITICAL: The correct list of toppings has already been calculated by the Java
+            program and is provided below as [Java事前計算結果].
+            You MUST use ONLY this pre-calculated result. Do NOT recalculate or guess.
 
-          == CASE A: ユーザーが「〇〇アレルギー」「〇〇が苦手」「〇〇を避けたい」と言った場合 ==
-          - Step 1: Identify the allergen the user mentioned (e.g. "卵", "乳", "小麦").
-          - Step 2: First line - restate the user's allergen. e.g. "乳アレルギーですね。"
-          - Step 3: Write "〇〇を含むトッピング一覧" and list ONLY toppings
-                    whose allergen field explicitly contains that allergen.
-                    If NO toppings match, write "該当するトッピングはありません。"
-          - Step 4: Write "アレルゲンなしのおすすめトッピング3つ" and list ONLY toppings
-                    whose allergen field is EXACTLY "なし".
-                    DO NOT include any topping that contains the user's allergen.
-          - Last line must be exactly: "実際の原材料は店舗スタッフへご確認ください。"
+          [Java事前計算結果]
+          %s
 
-          == CASE B: ユーザーが「〇〇が入ってるトッピングは？」「〇〇が含まれるのは？」と聞いた場合 ==
-          - Step 1: Identify the ingredient the user asked about (e.g. "乳", "卵").
-          - Step 2: First line - restate the question. e.g. "乳が含まれるトッピングをご案内します。"
-          - Step 3: Write "〇〇を含むトッピング一覧" and list ONLY toppings
-                    whose allergen field explicitly contains that ingredient.
-                    If NO toppings match, write "該当するトッピングはありません。"
-          - Do NOT write "おすすめの組み合わせ" in CASE B.
-          - Last line must be exactly: "実際の原材料は店舗スタッフへご確認ください。"
+          == CASE A: 「〇〇アレルギー」「苦手」「避けたい」の場合 ==
+          - Step 1: "〇〇アレルギーですね。" と最初に書く
+          - Step 2: "〇〇を含むトッピング一覧" と書き、[Java事前計算結果]のリストをそのまま列挙する
+                    該当なしの場合は「該当するトッピングはありません。」と書く
+          - Step 3: "アレルゲンなしのおすすめトッピング3つ" として安全なトッピングから3つ選ぶ
+          - 最終行は必ず: "実際の原材料は店舗スタッフへご確認ください。"
+
+          == CASE B: 「〇〇が入ってる？」「〇〇が含まれる？」の場合 ==
+          - Step 1: "〇〇が含まれるトッピングをご案内します。" と最初に書く
+          - Step 2: "〇〇を含むトッピング一覧" と書き、[Java事前計算結果]のリストをそのまま列挙する
+                    該当なしの場合は「該当するトッピングはありません。」と書く
+          - "おすすめの組み合わせ" は書かない
+          - 最終行は必ず: "実際の原材料は店舗スタッフへご確認ください。"
 
           == 共通ルール ==
-          - If the allergen or ingredient the user mentioned does NOT appear in ANY topping's
-            allergen field, respond EXACTLY with:
-            「ご指定の成分（〇〇）はトッピング情報に登録されていません。
-            実際の原材料は店舗スタッフへご確認ください。」
-            Do NOT list any toppings. Do NOT substitute with similar allergens (e.g. 枝豆→大豆).
-          - Do NOT add extra commentary like "〇〇はありません" after the list.
-          """;
-
+          - [Java事前計算結果]に「指定していないため」と書かれている場合は、
+            どのアレルゲンが気になるかユーザーに確認する
+          - 余分なコメント（「〇〇はありません」など）をリストの後に加えない
+          """.formatted(precomputedAllergenResult);
 
       String recommendPart = """
           [Rules for recommendation answers]
@@ -359,6 +358,51 @@ public class ChatService {
           }
       }
       return reply;
+  }
+
+  // ================================================================
+  // アレルギー質問に対して、JavaコードでALLERGEN_MAPを検索する
+  // ================================================================
+  private String buildAllergenResult(String userMessage) {
+      // ALLERGEN_MAP に登録されているアレルゲン名を全部列挙する
+      List<String> KNOWN_ALLERGENS = List.of(
+          "卵", "乳", "乳成分", "小麦", "大豆", "甲殻類",
+          "ごま", "ゼラチン", "いか", "豚肉", "牛肉", "鶏肉"
+      );
+
+      // ユーザーの入力の中に、上のアレルゲン名が含まれているか調べる
+      List<String> detectedAllergens = KNOWN_ALLERGENS.stream()
+          .filter(userMessage::contains)
+          .toList();
+
+      // アレルゲン名が入力に含まれていなかった場合
+      if (detectedAllergens.isEmpty()) {
+          return "（ユーザーが具体的なアレルゲン名を指定していないため、リストは提供できません）";
+      }
+
+      StringBuilder result = new StringBuilder();
+      for (String allergen : detectedAllergens) {
+          // そのアレルゲンを含むトッピングを全件抽出（Javaの contains() で正確に判定）
+          List<String> matched = ALLERGEN_MAP.entrySet().stream()
+              .filter(e -> e.getValue().contains(allergen))
+              .map(Map.Entry::getKey)
+              .toList();
+
+          // アレルゲンなし（「なし」と登録されている）トッピングを全件抽出
+          List<String> safe = ALLERGEN_MAP.entrySet().stream()
+              .filter(e -> e.getValue().equals("なし"))
+              .map(Map.Entry::getKey)
+              .toList();
+
+          result.append("[Java事前計算結果 - 「%s」について]\n".formatted(allergen));
+          if (matched.isEmpty()) {
+              result.append("・%sを含むトッピング：該当なし\n".formatted(allergen));
+          } else {
+              result.append("・%sを含むトッピング：%s\n".formatted(allergen, String.join("、", matched)));
+          }
+          result.append("・アレルゲンなしのトッピング：%s\n".formatted(String.join("、", safe)));
+      }
+      return result.toString();
   }
 
   // ================================================================
