@@ -162,8 +162,7 @@ public class ChatService {
   private QuestionType detectQuestionType(String msg) {
       String m = msg.toLowerCase();
       if (m.contains("アレルギー") || m.contains("食べられない")
-          || m.contains("避けた方") || m.contains("アレルゲン")
-          || m.contains("苦手")) {
+          || m.contains("避け") || m.contains("アレルゲン") || m.contains("苦手") || m.contains("除")) {
           return QuestionType.ALLERGY;
       }
       if (m.contains("おすすめ") || m.contains("オススメ")
@@ -274,20 +273,29 @@ public class ChatService {
   }
 
   // ================================================================
-  // 🛡 守衛② isCurryRelated() の実装
+  // 🛡 守衛② isCurryRelated() の実装（キーワードベース・ローカル判定）
   // ================================================================
+  private static final List<String> CURRY_KEYWORDS = List.of(
+    // ─── 一般的なカレー・食事関連 ───
+    "カレー", "トッピング", "食材", "成分", "原材料",
+    // ─── アレルギー関連 ───
+    "アレルギー", "アレルゲン", "食べられない", "避け", "苦手",
+    "乳成分", "卵", "小麦", "大豆", "甲殻類", "ごま", "ゼラチン",
+    // ─── おすすめ・質問系 ───
+    "おすすめ", "オススメ", "人気", "定番", "合う", "相性",
+    "含まれ", "含む", "入ってる",
+    // ─── ALLERGEN_MAP に存在する全トッピング名 ───
+    "ツナ", "マヨ", "イカ", "プルコギ", "アンチョビ",
+    "エビ", "ベーコン", "ペパロニ", "サラミ",
+    "ソーセージ", "チーズ", "オニオン", "トマト",
+    "コーン", "ピーマン", "ガーリック", "ブロッコリー",
+    "アスパラ", "パイナップル", "ハラペーニョ", "もち",
+    "ポテト", "オリーブ"
+  );
+
   private boolean isCurryRelated(String userMessage) {
-    String m = userMessage.toLowerCase();
-    // 食材・アレルゲン名も含めて幅広く判定
-    return m.contains("カレー") || m.contains("トッピング")
-        || m.contains("アレルギー") || m.contains("アレルゲン")
-        || m.contains("おすすめ") || m.contains("食べ") || m.contains("味")
-        || m.contains("チーズ") || m.contains("エビ") || m.contains("ツナ")
-        || m.contains("卵") || m.contains("乳") || m.contains("小麦")
-        || m.contains("辛") || m.contains("具") || m.contains("入ってる")
-        || m.contains("含ま") || m.contains("成分") || m.contains("食材")
-        || m.contains("豚") || m.contains("牛") || m.contains("鶏")
-        || m.contains("spicy") || m.contains("curry") || m.contains("topping");
+      String lower = userMessage.toLowerCase();
+      return CURRY_KEYWORDS.stream().anyMatch(lower::contains);
   }
 
 
