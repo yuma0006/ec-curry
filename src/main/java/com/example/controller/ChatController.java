@@ -19,8 +19,7 @@ public class ChatController {
     }
 
     @PostMapping
-    public ResponseEntity<Map<String, String>> chat(
-        @RequestBody Map<String, String> body) {
+    public ResponseEntity<Map<String, String>> chat(@RequestBody Map<String, String> body) {
 
         String message = body.get("message");
         String itemName = body.getOrDefault("itemName", "");

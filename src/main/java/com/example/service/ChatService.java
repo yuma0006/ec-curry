@@ -78,25 +78,25 @@ public class ChatService {
   // ================================================================
   private static final Map<String, String> ALLERGEN_MAP = Map.ofEntries(
       // ── 肉・魚介系 ──────────────────────────────────────────────
-      Map.entry("ツナマヨ", "卵・乳成分・小麦・大豆"),
-      Map.entry("イカ", "軟体類・小麦"),
+      Map.entry("ツナマヨ", "卵・乳・小麦・大豆"),
+      Map.entry("イカ", "いか"),
       Map.entry("プルコギ", "牛肉・小麦・大豆・ごま・鶏肉・ゼラチン"),
-      Map.entry("アンチョビ", "小麦・乳成分・大豆"),
+      Map.entry("アンチョビ", "小麦・乳・大豆"),
       Map.entry("エビ", "甲殻類"),
       Map.entry("ベーコン", "豚肉・小麦・大豆"),
-      Map.entry("ペパロニ･サラミ", "豚肉・牛肉・小麦・乳成分"),
-      Map.entry("熟成ベーコン", "豚肉・小麦・大豆・乳成分"),
-      Map.entry("イタリアンソーセージ", "豚肉・小麦・乳成分・大豆・鶏肉"),
-      Map.entry("あらびきスライスソｰセｰジ", "豚肉・小麦・乳成分・大豆"),
+      Map.entry("ペパロニ･サラミ", "豚肉・牛肉・小麦・乳"),
+      Map.entry("熟成ベーコン", "豚肉・小麦・大豆・乳"),
+      Map.entry("イタリアンソーセージ", "豚肉・小麦・乳・大豆・鶏肉"),
+      Map.entry("あらびきスライスソｰセｰジ", "豚肉・小麦・乳・大豆"),
 
       // ── ソース系 ─────────────────────────────────────────────────
       Map.entry("特製マヨソース", "卵・大豆"),
 
       // ── チーズ・乳製品系 ─────────────────────────────────────────
-      Map.entry("カマンベールチーズ", "乳成分"),
-      Map.entry("フレッシュモッツァレラチーズ", "乳成分"),
-      Map.entry("パルメザンチーズ", "乳成分"),
-      Map.entry("チーズ増量", "乳成分"),
+      Map.entry("カマンベールチーズ", "乳"),
+      Map.entry("フレッシュモッツァレラチーズ", "乳"),
+      Map.entry("パルメザンチーズ", "乳"),
+      Map.entry("チーズ増量", "乳"),
 
       // ── 野菜・その他 ─────────────────────────────────────────────
       Map.entry("オニオン", "なし"),
@@ -160,16 +160,40 @@ public class ChatService {
   // 質問タイプ判定
   // ================================================================
   private QuestionType detectQuestionType(String msg) {
-      String m = msg.toLowerCase();
-      if (m.contains("アレルギー") || m.contains("食べられない")
-          || m.contains("避け") || m.contains("アレルゲン") || m.contains("苦手") || m.contains("除")) {
-          return QuestionType.ALLERGY;
-      }
-      if (m.contains("おすすめ") || m.contains("オススメ")
-          || m.contains("合うトッピング") || m.contains("合う")
-          || m.contains("相性") || m.contains("人気") || m.contains("定番") || m.contains("入ってる") || m.contains("含まれ") || m.contains("含む") || m.contains("成分")) {
-          return QuestionType.RECOMMEND;
-      }
+    String m = msg.toLowerCase();
+
+    // ── ALLERGEN_MAP に存在するアレルゲン名を全列挙 ──
+    // ユーザーが「乳」「卵」などと入力したかを先にチェックする
+    boolean mentionsAllergen =
+        m.contains("卵")    || m.contains("乳")    || m.contains("乳成分") ||
+        m.contains("小麦")  || m.contains("大豆")  || m.contains("甲殻類") ||
+        m.contains("ごま")  || m.contains("ゼラチン") || m.contains("いか") ||
+        m.contains("豚肉")  || m.contains("牛肉")  || m.contains("鶏肉");
+
+    // ① 「アレルギー」「食べられない」「避け」「アレルゲン」「苦手」は
+    //    単体でALLERGY確定（アレルゲン名がなくても判定する）
+    if (m.contains("アレルギー") || m.contains("食べられない") ||
+        m.contains("避け")      || m.contains("アレルゲン")   ||
+        m.contains("苦手")) {
+        return QuestionType.ALLERGY;
+    }
+
+    // ② 「〇〇が入ってる？」「〇〇が含まれる？」「〇〇の成分は？」「〇〇を除いて」
+    //    → アレルゲン名との組み合わせのときだけ ALLERGY
+    //    （「成分を教えて」だけではALLERGYにしない）
+    if (mentionsAllergen &&
+        (m.contains("入ってる") || m.contains("含まれ") ||
+         m.contains("含む")    || m.contains("成分")   || m.contains("除"))) {
+        return QuestionType.ALLERGY;
+    }
+
+    // ③ おすすめ系
+    if (m.contains("おすすめ") || m.contains("オススメ") ||
+        m.contains("合うトッピング") || m.contains("合う") ||
+        m.contains("相性") || m.contains("人気") || m.contains("定番")) {
+        return QuestionType.RECOMMEND;
+    }
+
       return QuestionType.OTHER;
   }
 
@@ -210,18 +234,38 @@ public class ChatService {
 
       String allergyPart = """
           [Rules for allergen-related answers]
-          - CRITICAL: Use ONLY the allergen data from [Toppings and allergen information]. 
+          - CRITICAL: Use ONLY the allergen data from [Toppings and allergen information].
             NEVER use your own knowledge. The provided list is the ONLY source of truth.
-          - A topping contains an allergen ONLY IF that allergen name appears explicitly 
-            in its allergen field. "乳成分" does NOT contain "卵". "卵・乳成分" contains BOTH.
-          - Step 1: Identify which allergen the user mentioned (e.g. "卵", "乳成分", "小麦" etc.)
-          - Step 2: First line - restate the user's allergen. e.g. "乳製品アレルギーですね。"
-          - Step 3: Write "〇〇に関するトッピング一覧" (replace 〇〇 with the user's allergen)
-                    and list ONLY toppings whose allergen field explicitly contains that allergen.
-          - Step 4: Write "おすすめの組み合わせ3つ" and list ONLY toppings 
+          - A topping contains an allergen ONLY IF that allergen name appears explicitly
+            in its allergen field. "乳" does NOT contain "卵". "卵・乳" contains BOTH.
+
+          == CASE A: ユーザーが「〇〇アレルギー」「〇〇が苦手」「〇〇を避けたい」と言った場合 ==
+          - Step 1: Identify the allergen the user mentioned (e.g. "卵", "乳", "小麦").
+          - Step 2: First line - restate the user's allergen. e.g. "乳アレルギーですね。"
+          - Step 3: Write "〇〇を含むトッピング一覧" and list ONLY toppings
+                    whose allergen field explicitly contains that allergen.
+                    If NO toppings match, write "該当するトッピングはありません。"
+          - Step 4: Write "アレルゲンなしのおすすめトッピング3つ" and list ONLY toppings
                     whose allergen field is EXACTLY "なし".
                     DO NOT include any topping that contains the user's allergen.
-          - The LAST line must be exactly: "実際の原材料は店舗スタッフへご確認ください。"
+          - Last line must be exactly: "実際の原材料は店舗スタッフへご確認ください。"
+
+          == CASE B: ユーザーが「〇〇が入ってるトッピングは？」「〇〇が含まれるのは？」と聞いた場合 ==
+          - Step 1: Identify the ingredient the user asked about (e.g. "乳", "卵").
+          - Step 2: First line - restate the question. e.g. "乳が含まれるトッピングをご案内します。"
+          - Step 3: Write "〇〇を含むトッピング一覧" and list ONLY toppings
+                    whose allergen field explicitly contains that ingredient.
+                    If NO toppings match, write "該当するトッピングはありません。"
+          - Do NOT write "おすすめの組み合わせ" in CASE B.
+          - Last line must be exactly: "実際の原材料は店舗スタッフへご確認ください。"
+
+          == 共通ルール ==
+          - If the allergen or ingredient the user mentioned does NOT appear in ANY topping's
+            allergen field, respond EXACTLY with:
+            「ご指定の成分（〇〇）はトッピング情報に登録されていません。
+            実際の原材料は店舗スタッフへご確認ください。」
+            Do NOT list any toppings. Do NOT substitute with similar allergens (e.g. 枝豆→大豆).
+          - Do NOT add extra commentary like "〇〇はありません" after the list.
           """;
 
 
@@ -279,8 +323,8 @@ public class ChatService {
     // ─── 一般的なカレー・食事関連 ───
     "カレー", "トッピング", "食材", "成分", "原材料",
     // ─── アレルギー関連 ───
-    "アレルギー", "アレルゲン", "食べられない", "避け", "苦手",
-    "乳成分", "卵", "小麦", "大豆", "甲殻類", "ごま", "ゼラチン",
+    "アレルギー", "アレルゲン", "食べられない", "避け", "苦手", "乳",
+    "乳成分", "卵", "小麦", "大豆", "甲殻類", "ごま", "ゼラチン", "いか",
     // ─── おすすめ・質問系 ───
     "おすすめ", "オススメ", "人気", "定番", "合う", "相性",
     "含まれ", "含む", "入ってる",
