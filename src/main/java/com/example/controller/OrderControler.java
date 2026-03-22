@@ -1,7 +1,6 @@
 package com.example.controller;
 
-import java.sql.Timestamp; 
-import java.text.SimpleDateFormat;
+import java.sql.Timestamp;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -21,6 +20,7 @@ import com.example.domain.CartItem;
 import com.example.domain.Order;
 import com.example.domain.User;
 import com.example.form.OrderForm;
+import com.example.service.CartService;
 import com.example.service.OrderService;
 
 import jakarta.servlet.http.HttpSession;
@@ -48,6 +48,9 @@ public class OrderControler {
 
 	@Autowired
 	private OrderService service;
+
+	@Autowired
+	private CartService cartService;
 
 	@Autowired
 	private HttpSession session;
@@ -107,37 +110,7 @@ public class OrderControler {
 
 
 
-		// 本日の日付を入手し配達時間をセット
-		Date checkTime = new Date();
-		Calendar timePlusThree = Calendar.getInstance();
-
-		timePlusThree.setTime(checkTime);
-		timePlusThree.add(Calendar.HOUR_OF_DAY, 3);
-		checkTime = timePlusThree.getTime();
-
-		SimpleDateFormat year = new SimpleDateFormat("yyyy");
-		SimpleDateFormat month = new SimpleDateFormat("MM");
-		SimpleDateFormat day = new SimpleDateFormat("dd");
-
-		Integer deliveryYear = Integer.parseInt(year.format(timePlusThree.getTime()));
-		Integer deliveryMonth = Integer.parseInt(month.format(form.getOrderDate().getTime()));
-		Integer deliveryDay = Integer.parseInt(day.format(form.getOrderDate().getTime()));
-
-		@SuppressWarnings("deprecation")
-		Date deliveryTime = new Date(
-				deliveryYear - 1900,
-				deliveryMonth - 1,
-				deliveryDay,
-				form.getIntegerDeliveryTime(),
-				0,
-				0);
-
-		if (checkTime.after(deliveryTime)) {
-			log.warn("注文エラー: 今から3時間後以降でない deliveryDate={}, deliveryHour={}",
-					form.getOrderDate(), form.getIntegerDeliveryTime());
-			model.addAttribute("errorDeliveryDate", "error.delivery.threeHour");
-			return "/order/order_confirm";
-		}
+		// --- 以下の古い配達時間チェックは、142行目以降の新しいロジックに置き換えられたため削除します ---
 
 		// --- 【修正箇所】配達日時の組み立てロジックの刷新 ---
         /**
@@ -173,46 +146,51 @@ public class OrderControler {
 
 		// 郵便番号のハイフンを消してドメインにセット
 		order.setDestinationZipcode(form.getDestinationZipcode().replace("-", ""));
-   Integer orderId = service.order(order,user.getId());
 
 
 
+		Integer orderId = null;
 		try {
-            // 在庫チェックを含む注文処理を実行
-         
-        } catch (RuntimeException e) {
-            // Serviceで投げられた在庫切れ例外をキャッチ
-            log.warn("注文エラー: 在庫不足エラー発生");
+			orderId = service.order(order, user.getId());
+		} catch (com.example.exception.StockShortageException e) {
+			// 在庫不足例外をキャッチ
+			log.warn("注文エラー: 在庫不足エラー発生 - {}", e.getMessage());
 
-            // --- ここから追加：在庫不足の商品を特定してカートから削除 ---
-            // セッションから現在のカートリストを取得（CartItemのリストとして取得）
+			// DBとセッションの両方から在庫不足の商品を特定して削除
 			@SuppressWarnings("unchecked")
-            List<com.example.domain.CartItem> cartList = (List<com.example.domain.CartItem>) session.getAttribute("cartItemList");
-            
-            if (cartList != null) {
-                String errorMsg = e.getMessage(); // 例外メッセージ（トッピング名入り）
+			List<CartItem> cartList = (List<CartItem>) session.getAttribute("cartItemList");
+			
+			if (cartList != null) {
+				String errorMsg = e.getMessage();
+				// エラーメッセージに含まれるトッピング名を持つ商品を探して削除
+				java.util.Iterator<CartItem> it = cartList.iterator();
+				while (it.hasNext()) {
+					CartItem item = it.next();
+					if (item.getToppingList() != null && item.getToppingList().stream()
+							.anyMatch(t -> errorMsg.contains(t.getName()))) {
+						// DBから削除
+						cartService.deleteItem(item.getId());
+						// セッションリストから削除
+						it.remove();
+					}
+				}
+			}
 
-                // リストから「エラーメッセージに含まれるトッピング名」を持つ商品を削除
-                cartList.removeIf(item -> 
-                    item.getToppingList() != null && item.getToppingList().stream()
-                        .anyMatch(t -> errorMsg.contains(t.getName()))
-                );
-            }
-            
+			model.addAttribute("stockError", e.getMessage());
+			return "/order/order_confirm";
+		}
 
-            // 例外メッセージ（トッピング名入り）をモデルにセット
-            model.addAttribute("stockError", e.getMessage());
-            // 注文確認画面へ戻る
-            return "/order/order_confirm";
-        }
-
-
-        // ③ メール送信も新しいルール (Order, String) で呼び出す
-        service.sendMail(user.getEmail(),orderId);
-
-
-
+		// 注文完了後にメール送信（別トランザクション、失敗しても注文自体は成立）
+		try {
+			service.sendMail(user.getEmail(), orderId);
+		} catch (Exception e) {
+			log.error("メール送信時にエラーが発生しました: orderId={}", orderId, e);
+			// 注文自体は完了しているため、エラー画面にはせず続行
+		}
+		
 		    return "redirect:/orderCompletion";
+           
+         
 	}
 
 	@RequestMapping("orderCompletion")
