@@ -88,6 +88,12 @@
       border: 1px solid #ccc;
       border-radius: 4px;
       font-size: 13px;
+      resize: none;          /* 手動リサイズを無効化 */
+      line-height: 1.4;
+      min-height: 32px;
+      max-height: 120px;     /* 最大高さを制限 */
+      overflow-y: auto;
+      box-sizing: border-box;
     }
     #chat-send-btn {
       background: #e67e22;
@@ -264,8 +270,8 @@
       </div>
       <button id="chat-reset-btn" onclick="resetChat()">会話をリセット</button>
       <div id="chat-input-area">
-        <!-- onkeydown属性なし：JS側のcompositionイベントで制御 -->
-        <input id="chat-input" type="text" placeholder="メッセージを入力..." maxlength="100"/>
+        <!-- Enterキーはtextareaのデフォルト動作（改行）、送信はボタンのみ -->
+        <textarea id="chat-input" placeholder="メッセージを入力..." maxlength="100" rows="1"></textarea>
         <button id="chat-send-btn" onclick="sendMessage()">送信</button>
       </div>
     </div>
@@ -280,17 +286,15 @@
 
 <script>
   let isChatOpen = false;
-  let isComposing = false;  // IME変換中フラグ
 
-  // DOMロード後にEnterキーイベントを設定
+  // DOMContentLoaded（Enterキーイベントを削除、高さ自動調整のみ）
   document.addEventListener('DOMContentLoaded', function () {
     const input = document.getElementById('chat-input');
 
-    input.addEventListener('compositionstart', () => { isComposing = true; });
-    input.addEventListener('compositionend',   () => { isComposing = false; });
-    input.addEventListener('keydown', (e) => {
-      // IME変換中のEnterは無視、変換確定後のEnterのみ送信
-      if (e.key === 'Enter' && !isComposing) sendMessage();
+    // 入力に応じてテキストエリアの高さを自動調整
+    input.addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
     });
   });
 
@@ -311,6 +315,7 @@
 
     appendMessage('user', message);
     input.value = '';
+    input.style.height = 'auto';  // 送信後に高さをリセット
 
     const sendBtn = document.getElementById('chat-send-btn');
     sendBtn.disabled = true;
