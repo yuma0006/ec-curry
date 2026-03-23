@@ -150,10 +150,32 @@
         <br />
         <div class="row">
           <div class="col-xs-offset-2 col-xs-8">
-            <div class="form-group">
-              <div class="row">
-                <div class="col-sm-12">
-                  <label for="inputResponsibleCompany">サイズ</label>
+
+          	
+            <h3 class="text-center">商品詳細</h3>
+            <div class="row">
+              <div class="col-xs-5">
+                <div style="position: relative; display: inline-block;">
+                  <img
+                    th:src="@{/img_curry/} + ${item.imagePath}"
+                    class="img-responsive img-rounded item-img-center"
+                    id="base-curry-image"
+                  />
+                  <div id="topping-overlay-container" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; border-radius: 6px;"></div>
+                </div>
+                <input type="hidden" name="imagePath" th:value="${item.imagePath}">
+              </div>
+
+              <div class="col-xs-5">
+                <div class="bs-component">
+                  <h4 th:text="${item.name}">じゃがバターベーコン</h4>
+                  <input type="hidden" name="name" th:value="${item.name}">
+                  <br />
+                  <br />
+                  <p th:text="${item.description}">
+                    マイルドな味付けのカレーに大きくカットしたポテトをのせた、バターとチーズの風味が食欲をそそるお子様でも楽しめる商品です。
+                  </p>
+
                 </div>
                 <div class="col-sm-12">
                   <label class="radio-inline">
@@ -172,19 +194,37 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-        <br />
-        <div class="row">
-          <div class="col-xs-offset-2 col-xs-8">
-            <div class="form-group">
-              <div class="row">
-                <div class="col-sm-12">
-                  <label for="inputResponsibleCompany">
-                    トッピング：&nbsp;1つにつき
-                    <span>&nbsp;М&nbsp;</span>&nbsp;&nbsp;200円(税込み)
-                    <span>&nbsp;Ｌ</span>&nbsp;&nbsp;300円(税込み)
-                  </label>
+
+            <br />
+            <div class="row">
+              <div class="col-xs-offset-2 col-xs-8">
+                <div class="form-group">
+                  <div class="row">
+                    <div class="col-sm-12">
+                      <label for="inputResponsibleCompany">
+                        トッピング：&nbsp;1つにつき
+                        <span>&nbsp;М&nbsp;</span>&nbsp;&nbsp;200円(税込み)
+                        <span>&nbsp;Ｌ</span>&nbsp;&nbsp;300円(税込み)
+                      </label>
+                    </div>
+                    <div class="col-sm-12" id="topping">
+                      <div th:each="topping, status : ${application.toppingList}">
+                       <label class="checkbox-inline">
+                         <input 
+                          type="checkbox" 
+                          class="checkbox" 
+                          name="toppingIndex" 
+                          th:value="${status.index}"
+                          th:data-topping-id="${topping.id}"
+                          th:disabled="${topping.stockAmount == 0}" 
+                        /> <span th:text="${topping.name}">トッピング名</span>
+                        <span th:if="${topping.stockAmount == 0}" style="color: red; font-weight: bold;">(×在庫切れ)</span>
+                        <span th:if="${topping.stockAmount > 0 && topping.stockAmount <= 5}" style="color: red; font-weight: bold;">(△在庫残りわずか)</span> 
+                      </label>
+                    </div>
+                  </div>
+                  </div>
+
                 </div>
                 <div class="col-sm-12" id="topping">
                   <div th:each="topping, status : ${application.toppingList}">

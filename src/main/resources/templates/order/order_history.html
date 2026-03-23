@@ -39,7 +39,7 @@
         </div>
         <div >
           <table class="table table-striped item-list-table">
-            <tbody class="table" th:each="orders: ${orderList}">
+            <tbody th:each="orders: ${orderList}">
               <tr>
                 <th colspan="8">
                   <label>お届け日：</label>
@@ -80,7 +80,17 @@
                 
                 <th colspan="8">
                   <a th:href="@{'/detail?id=' + ${orderItem.item.id}}">
-                  <img th:src="@{/img_curry/} + ${orderItem.item.imagePath}" style="max-width: 100%; height: auto;"></img>
+                    <div class="item-overlay-container">
+                      <img th:src="@{/img_curry/} + ${orderItem.item.imagePath}" style="max-width: 100%; height: auto;"></img>
+                      <img th:each="orderTopping, toppingStatus : ${orderItem.orderTopping}"
+                           th:if="${orderTopping.topping != null && orderTopping.topping.id != null}"
+                           th:src="@{/img_curry/toppings/topping_} + ${orderTopping.topping.id} + '.png'"
+                           class="topping-overlay"
+                           th:style="'top:' + (${orderTopping.topping.id == 14 || orderTopping.topping.id == 22 ? '20%' : (15 + ((toppingStatus.index * 17) % 45)) + '%'}) + ';' +
+                                     'left:' + (${orderTopping.topping.id == 14 || orderTopping.topping.id == 22 ? '10%' : (10 + ((toppingStatus.index * 23) % 45)) + '%'}) + ';' +
+                                     'width:' + (${orderTopping.topping.id == 14 || orderTopping.topping.id == 22 ? '75%' : '30%'}) + ';'"
+                      />
+                    </div>
                   </a>
                 </th>
                 
@@ -101,8 +111,8 @@
                   <span th:text="${orderItem.size}"></span><br>
                   <label>個数：</label>
                   <span th:text="${orderItem.quantity}"></span>個<br>
-                  <label>小計：</label>
-                  <span th:text="${#numbers.formatInteger(orderItem.subTotal,1,'COMMA')}"></span>円<br>
+                  <label>小計(税抜き)：</label>
+                  <span th:text="${#numbers.formatInteger(orderItem.subTotalBeforeTax,1,'COMMA')}"></span>円<br>
                 </th>
                
                 

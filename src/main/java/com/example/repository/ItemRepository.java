@@ -2,6 +2,8 @@ package com.example.repository;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
@@ -14,6 +16,9 @@ import com.example.domain.Item;
 
 @Repository
 public class ItemRepository {
+
+	/** ログ出力用Logger */
+	private static final Logger log = LoggerFactory.getLogger(ItemRepository.class);
 
 	@Autowired
 	private NamedParameterJdbcTemplate template;
@@ -57,6 +62,7 @@ public class ItemRepository {
 		SqlParameterSource param = new MapSqlParameterSource().addValue("name", "%"+name+"%");
 		List<Item> itemList = template.query(findByNameSql, param, ITEM_ROW_MAPPER);
 		if(itemList.size() == 0) {
+			log.debug("商品名検索結果なし: name={}", name);
 			return null;
 		}
 		return itemList;
@@ -69,6 +75,7 @@ public class ItemRepository {
 	 * @return Item情報１件
 	 */
 	public Item showItemDetail(Integer id) {
+		log.debug("商品詳細取得: itemId={}", id);
 		String showItemDetailSql = "SELECT * FROM items WHERE id = :id;";
 		SqlParameterSource param = new MapSqlParameterSource().addValue("id", id);
 		Item item = template.queryForObject(showItemDetailSql, param, ITEM_ROW_MAPPER);

@@ -1,3 +1,4 @@
+
 package com.example.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,7 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.example.domain.User;
 import com.example.repository.UserRepository;
 
-import jakarta.servlet.http.HttpSession;
+
 
 /**
  * {@link UserService} クラスの単体テストクラス.
@@ -31,10 +32,6 @@ import jakarta.servlet.http.HttpSession;
  */
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
-
-    /** セッション管理用モック */
-    @Mock
-    private HttpSession session;
 
     /** ユーザー情報を操作するRepositoryのモック */
     @Mock
@@ -153,8 +150,6 @@ public class UserServiceTest {
 
         userService.sendMail(email, checkPass);
 
-        verify(session, times(1)).setAttribute("checkPass", checkPass);
-        verify(session, times(1)).setAttribute("emailcheck", email);
         verify(mailSender, times(1)).send(any(SimpleMailMessage.class));
     }
 
@@ -180,12 +175,11 @@ public class UserServiceTest {
     @DisplayName("パスワードチェック：入力値がセッションの値と一致する場合 OK を返すこと")
     void checkpass_Success() {
         String numPass = "1234";
-        when(session.getAttribute("checkPass")).thenReturn("1234");
 
-        String result = userService.checkpass(numPass);
+        String sessionPass = "1234";
+        String result = userService.checkpass(numPass,sessionPass);
 
         assertEquals("OK", result);
-        verify(session, times(1)).removeAttribute("checkPass");
     }
 
     /**
@@ -196,11 +190,86 @@ public class UserServiceTest {
     @DisplayName("パスワードチェック：入力値がセッションの値と不一致の場合 NO を返すこと")
     void checkpass_Fail() {
         String numPass = "5678";
-        when(session.getAttribute("checkPass")).thenReturn("1234");
 
-        String result = userService.checkpass(numPass);
+        String sessionPass = "1234";
+       
+
+        String result = userService.checkpass(numPass,sessionPass);
 
         assertEquals("NO", result);
-        verify(session, times(0)).removeAttribute("checkPass");
+       
+    }
+
+    /**
+     * 認証コードチェック異常系テスト.
+     * セッション保持値（第2引数）がnullの場合、"NO" が返されることを確認する。
+     */
+    @Test
+    @DisplayName("パスワードチェック：セッション保持値がnullの場合 NO を返すこと")
+    void checkpass_Null() {
+        // 第1引数は何でもOK、第2引数に null を渡す
+        String result = userService.checkpass("1234", null);
+
+        assertEquals("NO", result);
+    }
+
+    @Test
+    @DisplayName("ログイン失敗：メールアドレスがnullの場合")
+    void login_Fail_NullEmail() {
+        User result = userService.login("password", null);
+        assertNull(result);
+    }
+
+    @Test
+    @DisplayName("ログイン失敗：パスワードがnullの場合")
+    void login_Fail_NullPassword() {
+        User result = userService.login(null, "test@example.com");
+        assertNull(result);
+    }
+
+    @Test
+    @DisplayName("パスワードチェック：入力値が空文字の場合 NO を返すこと")
+    void checkpass_EmptyInput() {
+        String result = userService.checkpass("", "1234");
+        assertEquals("NO", result);
+    }
+
+    @Test
+    @DisplayName("パスワードチェック：両方の引数が空文字の場合 OK を返すこと（仕様に依存）")
+    void checkpass_BothEmpty() {
+        String result = userService.checkpass("", "");
+        assertEquals("OK", result);
+    }
+
+    @Test
+    @DisplayName("ランダムパスワード生成：複数回実行して異なる値が生成されること（確率的）")
+    void randomPass_DifferentValues() {
+        String pass1 = userService.randomPass();
+        String pass2 = userService.randomPass();
+        // 10000分の1で重複する可能性はあるが、基本的には異なるはず
+        // 重複してもテストが落ちないように緩い検証にするか、ループを回す
+        boolean different = false;
+        for(int i=0; i<10; i++) {
+            if(!userService.randomPass().equals(pass1)) {
+                different = true;
+                break;
+            }
+        }
+        assertTrue(different);
+    }
+
+    @Test
+    @DisplayName("メール送信：送信内容の検証")
+    void sendMail_VerifyMessage() {
+        String email = "test@example.com";
+        String checkPass = "9999";
+        userService.sendMail(email, checkPass);
+
+        org.mockito.ArgumentCaptor<SimpleMailMessage> messageCaptor = org.mockito.ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender).send(messageCaptor.capture());
+        
+        SimpleMailMessage sentMessage = messageCaptor.getValue();
+        assertEquals(email, sentMessage.getTo()[0]);
+        assertTrue(sentMessage.getText().contains(checkPass));
     }
 }

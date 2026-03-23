@@ -41,10 +41,11 @@ public class Config {
                 .requestMatchers("/mailInsert").permitAll()
                 .requestMatchers("/mailsend").permitAll()
                 .requestMatchers("/passCheck").permitAll()
-                .requestMatchers("/check").permitAll()
-                .requestMatchers("/showCart").permitAll()
-                .requestMatchers("/detail").permitAll()
+                .requestMatchers("/check").permitAll() 
                 .requestMatchers("/inCart").permitAll()
+                .requestMatchers("/showCart").permitAll()
+                .requestMatchers("/delete").permitAll()
+                .requestMatchers("/detail").permitAll()
                 .requestMatchers("/api/chat/**").authenticated() // ログイン必須
                 .anyRequest().authenticated()).formLogin(login -> login
                         .loginPage("/toLogin")

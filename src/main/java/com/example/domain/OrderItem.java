@@ -1,6 +1,8 @@
 package com.example.domain;
 
 import java.util.List;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class OrderItem {
 
@@ -19,7 +21,10 @@ public class OrderItem {
 	//item
 	private Item item;
 	//注文したトッピングのList
-	private List<OrderTopping> orderTopping;
+	private List<OrderTopping> orderTopping = new java.util.ArrayList<>();
+
+	
+	
 	
 	//ゲッターとセッター
 	public Integer getId() {
@@ -72,10 +77,25 @@ public class OrderItem {
 	}
 	
 	public Integer getSubTotal() {
-		if(size.equals("M")) {
-			return (item.getPriceM()+(this.getOrderTopping().size() * 200)) * this.getQuantity();
+		if (size == null || item == null || quantity == null)
+			return 0;
+		int toppingCount = (orderTopping != null) ? orderTopping.size() : 0;
+		if (size.equals("M")) {
+			return (item.getPriceM() + (toppingCount * 200)) * this.getQuantity();
 		} else {
-			return (item.getPriceL()+(this.getOrderTopping().size() * 300)) * this.getQuantity();
-		}		
+			return (item.getPriceL() + (toppingCount * 300)) * this.getQuantity();
+		}
 	}
+
+	/**
+	 * 税抜き価格の小計を返す.
+	 * 
+	 * @return 税抜き価格の小計
+	 */
+	public Integer getSubTotalBeforeTax() {
+		return BigDecimal.valueOf(this.getSubTotal())
+				.divide(BigDecimal.valueOf(1.1), 0, RoundingMode.DOWN)
+				.intValue();
+	}
+
 }
