@@ -31,7 +31,9 @@ public class Config {
      */
     @Bean
     protected SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(authz -> authz
+        http.csrf(csrf -> csrf
+          .ignoringRequestMatchers("/api/chat/**") // /api/chat はJavaScriptのfetch（POST）から呼ぶためCSRF除外
+            ).authorizeHttpRequests(authz -> authz
                 .requestMatchers("/css/**", "/js/**", "/img_curry/**").permitAll()
                 .requestMatchers("/toLogin").permitAll()
                 .requestMatchers("/showList").permitAll()
@@ -44,6 +46,7 @@ public class Config {
                 .requestMatchers("/showCart").permitAll()
                 .requestMatchers("/delete").permitAll()
                 .requestMatchers("/detail").permitAll()
+                .requestMatchers("/api/chat/**").authenticated() // ログイン必須
                 .anyRequest().authenticated()).formLogin(login -> login
                         .loginPage("/toLogin")
                         .loginProcessingUrl("/login")

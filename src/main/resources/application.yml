@@ -9,6 +9,17 @@ spring:
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+  ai:
+    openai:
+      api-key: ${CEREBRAS_API_KEY}
+      base-url: https://api.cerebras.ai
+      chat:
+        options:
+          model: llama3.1-8b
+          temperature: 0.0
+  http:
+    client:
+      factory: http-components
 
 logging:
   file:
