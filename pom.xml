@@ -92,6 +92,6 @@
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
     </plugins>
-    <finalName>curry</finalName>
+    <finalName>rakuraku-curry</finalName>
   </build>
 </project>
