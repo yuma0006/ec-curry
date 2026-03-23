@@ -125,7 +125,17 @@
           		</tr>
           		<tr th:each=" orderItem : ${orders.orderItemList}">
           			<th>
-          				<img th:src="@{/img_curry/} + ${orderItem.item.imagePath}" style="max-width: 100%; height: auto;"></img>
+                    <div class="item-overlay-container">
+                      <img th:src="@{/img_curry/} + ${orderItem.item.imagePath}" style="max-width: 100%; height: auto;"></img>
+                      <img th:each="orderTopping, toppingStatus : ${orderItem.orderTopping}"
+                           th:if="${orderTopping.topping != null && orderTopping.topping.id != null}"
+                           th:src="@{/img_curry/toppings/topping_} + ${orderTopping.topping.id} + '.png'"
+                           class="topping-overlay"
+                           th:style="'top:' + (${orderTopping.topping.id == 14 || orderTopping.topping.id == 22 ? '20%' : (15 + ((toppingStatus.index * 17) % 45)) + '%'}) + ';' +
+                                     'left:' + (${orderTopping.topping.id == 14 || orderTopping.topping.id == 22 ? '10%' : (10 + ((toppingStatus.index * 23) % 45)) + '%'}) + ';' +
+                                     'width:' + (${orderTopping.topping.id == 14 || orderTopping.topping.id == 22 ? '75%' : '30%'}) + ';'"
+                      />
+                    </div>
           			</th>
           			<th th:text="${orderItem.item.name}"></th>
           			<th>

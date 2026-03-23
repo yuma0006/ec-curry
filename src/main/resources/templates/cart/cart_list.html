@@ -62,12 +62,21 @@
                 <td>
                   <div class="center">
                   
-                    <img
-                      th:src="@{/img_curry/}+${cart.imagePath}"
-                      class="img-responsive img-rounded item-img-center"
-                      width="100"
-                      height="300"
-                    /><br />
+                    <div class="item-overlay-container">
+                      <img
+                        th:src="@{/img_curry/}+${cart.imagePath}"
+                        class="img-responsive img-rounded item-img-center"
+                        width="100"
+                      />
+                      <img th:each="topping, toppingStatus : ${cart.toppingList}"
+                           th:src="@{/img_curry/toppings/topping_} + ${topping.id} + '.png'"
+                           class="topping-overlay"
+                           th:style="'top:' + (${topping.id == 14 || topping.id == 22 ? '20%' : (15 + ((toppingStatus.index * 17) % 45)) + '%'}) + ';' +
+                                     'left:' + (${topping.id == 14 || topping.id == 22 ? '10%' : (10 + ((toppingStatus.index * 23) % 45)) + '%'}) + ';' +
+                                     'width:' + (${topping.id == 14 || topping.id == 22 ? '75%' : '30%'}) + ';'"
+                      />
+                    </div><br />
+
                     <span th:text="${cart.name}"></span>
                   </div>
                 </td>

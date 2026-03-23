@@ -19,7 +19,7 @@ public class CartItem {
 	// 商品画像
 	private String imagePath;
 	// トッピングのList
-	private List<Topping> toppingList;
+	private List<Topping> toppingList = new java.util.ArrayList<>();
 	// 数量
 	private Integer quantity;
 	// 商品の元々の金額
@@ -90,12 +90,13 @@ public class CartItem {
 	}
 
 	public Integer getSubTotal() {
-		if (size == null)
+		if (size == null || itemPrice == null || quantity == null)
 			return 0;
+		int toppingCount = (toppingList != null) ? toppingList.size() : 0;
 		if (size.equals("M")) {
-			return (this.getItemPrice() + (this.getToppingList().size() * 200)) * this.getQuantity();
+			return (this.getItemPrice() + (toppingCount * 200)) * this.getQuantity();
 		} else {
-			return (this.getItemPrice() + (this.getToppingList().size() * 300)) * this.getQuantity();
+			return (this.getItemPrice() + (toppingCount * 300)) * this.getQuantity();
 		}
 	}
 
@@ -120,8 +121,9 @@ public class CartItem {
 
 	@Override
 	public String toString() {
+		int toppingCount = (toppingList != null) ? toppingList.size() : 0;
 		return "CartItem [id=" + id + ", cartId=" + cartId + ", itemId=" + itemId + ", name=" + name + ", size=" + size
-				+ ", imagePath=" + imagePath + ", toppingList=" + toppingList + ", subTotalPrice=" + this.getSubTotal()
+				+ ", imagePath=" + imagePath + ", toppingList=" + toppingList + ", subTotalPrice=" + (toppingCount > 0 ? this.getSubTotal() : "N/A")
 				+ ", quantity=" + quantity + ", itemPrice=" + itemPrice + "]";
 	}
 
