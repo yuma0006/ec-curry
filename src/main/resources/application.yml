@@ -9,22 +9,11 @@ spring:
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
-  ai:
-    openai:
-      api-key: ${CEREBRAS_API_KEY}
-      base-url: https://api.cerebras.ai
-      chat:
-        options:
-          model: llama3.1-8b
-          temperature: 0.0
-  http:
-    client:
-      factory: http-components
 
 logging:
   file:
-  　name: ${LOG_FILE_PATH:curry.log}
-   
+    name: ${LOG_FILE_PATH:curry.log}
+
   # 商品一覧の画像のURLにsessionidが勝手に混入し画像がリンク切れになる不具合対応の設定
 server:
   servlet:
@@ -34,5 +23,3 @@ server:
 mail:
   from: curry-admin@example.com
   subject: 【ラクラクカリー】ご注文ありがとうございました
-
-
